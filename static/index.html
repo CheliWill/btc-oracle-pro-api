@@ -1,0 +1,2500 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="manifest" href="/app/manifest.json">
+<meta name="theme-color" content="#0c1f1d">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="BTC Oracle Pro">
+<link rel="icon" type="image/svg+xml" href="/app/icon.svg">
+<link rel="apple-touch-icon" href="/app/icon-180.png">
+<title>BTC Oracle Pro — App</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;700;800&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #07090c;
+    --panel: #0e1218;
+    --panel-2: #12181f;
+    --line: #1e2732;
+    --line-soft: #161e27;
+    --ink: #e8eef4;
+    --ink-dim: #9fb0c0;
+    --ink-faint: #5f7185;
+    --up: #2ee59d;
+    --down: #ff5d6c;
+    --amber: #ffb020;
+    --teal: #2dd4bf;
+    --orange: #ff6a1a;
+    --amber-bg: rgba(255,176,32,0.12);
+    --up-bg: rgba(46,229,157,0.10);
+    --down-bg: rgba(255,93,108,0.10);
+    --row-bg: rgba(255,255,255,0.015);
+    --sans: 'Archivo', system-ui, -apple-system, 'Segoe UI', sans-serif;
+    --mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
+  }
+  [data-theme="light"] {
+    --bg: #edf1f4;
+    --panel: #ffffff;
+    --panel-2: #eaf0f4;
+    --line: #c9d6df;
+    --line-soft: #dde6ec;
+    --ink: #15222d;
+    --ink-dim: #42566a;
+    --ink-faint: #687f95;
+    --up: #0b9668;
+    --down: #d92d3f;
+    --amber: #9c6a00;
+    --teal: #0d9488;
+    --amber-bg: rgba(156,106,0,0.10);
+    --up-bg: rgba(11,150,104,0.10);
+    --down-bg: rgba(217,45,63,0.08);
+  }
+  * { box-sizing: border-box; }
+  html { background: var(--bg); }
+  body {
+    margin: 0;
+    background:
+      radial-gradient(900px 500px at 15% -10%, rgba(45,212,191,0.10), transparent 60%),
+      radial-gradient(700px 420px at 90% 0%, rgba(46,229,157,0.07), transparent 60%),
+      var(--bg);
+    background-attachment: fixed;
+    color: var(--ink);
+    font-family: var(--sans);
+    font-size: 16px;
+    line-height: 1.45;
+  }
+  body::before {
+    content: "";
+    position: fixed; inset: 0; z-index: 0; pointer-events: none;
+    background-image:
+      radial-gradient(rgba(232,238,244,0.05) 1px, transparent 1px),
+      linear-gradient(rgba(232,238,244,0.025) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(232,238,244,0.025) 1px, transparent 1px);
+    background-size: 22px 22px, 56px 56px, 56px 56px;
+    -webkit-mask-image: linear-gradient(180deg, #000 0%, transparent 96%);
+    mask-image: linear-gradient(180deg, #000 0%, transparent 96%);
+  }
+  [data-theme="light"] body::before {
+    background-image:
+      radial-gradient(rgba(21,34,45,0.06) 1px, transparent 1px),
+      linear-gradient(rgba(21,34,45,0.03) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(21,34,45,0.03) 1px, transparent 1px);
+  }
+  .wrap { max-width: 1080px; margin: 0 auto; padding: 20px 16px 40px; position: relative; z-index: 1; }
+  a { color: var(--teal); }
+  .hidden { display: none !important; }
+  .muted { color: var(--ink-dim); font-size: 0.9rem; }
+  .error { color: var(--down); margin-top: 10px; font-size: 0.95rem; }
+
+  /* Header */
+  header { padding: 8px 0 0; }
+  .brand-row { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; }
+  h1 {
+    font-family: var(--mono); font-size: 34px; font-weight: 800;
+    letter-spacing: -0.02em; line-height: 1; margin: 0;
+    display: flex; align-items: center; gap: 10px;
+  }
+  .pulse-dot {
+    width: 9px; height: 9px; border-radius: 50%; background: var(--up); flex: none;
+    animation: blink 1.6s ease-in-out infinite;
+  }
+  @keyframes blink { 0%, 100% { opacity: 1; } 50% { opacity: 0.25; } }
+  .theme-btn {
+    font-family: var(--mono); font-size: 12px; font-weight: 700;
+    background: var(--panel); color: var(--ink-dim); border: 1px solid var(--line);
+    border-radius: 8px; padding: 8px 12px; cursor: pointer; margin: 0; white-space: nowrap;
+  }
+  .tagline { color: var(--ink-dim); margin: 8px 0 4px; font-size: 15px; }
+  .feed-status {
+    font-family: var(--mono); font-size: 12px; text-transform: uppercase;
+    letter-spacing: 0.04em; color: var(--ink-faint); margin: 0 0 14px;
+    display: flex; align-items: center; gap: 7px;
+  }
+  .feed-status .dot { width: 7px; height: 7px; border-radius: 50%; background: var(--up); flex: none; }
+  .feed-status.warn { color: var(--amber); }
+  .feed-status.warn .dot { background: var(--amber); }
+
+  /* UNVALIDATED banner */
+  .banner {
+    background: var(--panel-2); border: 1px solid var(--amber);
+    color: var(--amber); border-radius: 8px; padding: 10px 12px;
+    font-size: 0.9rem; margin-bottom: 16px;
+  }
+
+  /* Panels */
+  .panel {
+    background: linear-gradient(180deg, rgba(45,212,191,0.035), transparent 120px), var(--panel);
+    border: 1px solid var(--line); border-radius: 10px; padding: 16px; margin-bottom: 14px;
+    box-shadow: 0 10px 34px rgba(0,0,0,0.38), 0 0 22px rgba(45,212,191,0.045), inset 0 1px 0 rgba(232,238,244,0.04);
+  }
+  [data-theme="light"] .panel { box-shadow: 0 10px 34px rgba(21,34,45,0.10), inset 0 1px 0 rgba(255,255,255,0.6); }
+  .panel-head { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; margin-bottom: 10px; }
+  .panel-title {
+    font-family: var(--mono); font-size: 12px; font-weight: 700;
+    letter-spacing: 0.14em; text-transform: uppercase; color: var(--ink-dim); margin: 0;
+  }
+  .fresh {
+    font-family: var(--mono); font-size: 11px; color: var(--ink-faint);
+    text-transform: uppercase; letter-spacing: 0.06em;
+  }
+  .panel h2 { margin: 0 0 8px; font-size: 1.1rem; }
+  .mini {
+    background: var(--panel-2); border: 1px solid var(--line-soft);
+    border-radius: 8px; padding: 9px 12px;
+  }
+  .mini .k { font-family: var(--mono); font-size: 10.5px; font-weight: 700; letter-spacing: 0.1em; text-transform: uppercase; color: var(--ink-faint); }
+  .mini .v { font-family: var(--mono); font-size: 16px; font-weight: 700; margin-top: 2px; }
+  .mini .s { font-size: 12px; color: var(--ink-dim); }
+
+  /* Auth */
+  label { display: block; font-size: 0.9rem; margin: 10px 0 4px; }
+  input[type="email"], input[type="password"] {
+    width: 100%; padding: 10px; border-radius: 8px;
+    border: 1px solid var(--line); background: var(--bg); color: var(--ink);
+    font-size: 1rem; font-family: var(--sans);
+  }
+  button {
+    background: var(--teal); color: #04211d; border: none; border-radius: 8px;
+    padding: 10px 18px; font-size: 1rem; font-weight: 600; cursor: pointer;
+    margin-top: 12px; font-family: var(--sans);
+  }
+  button.secondary { background: transparent; color: var(--teal); border: 1px solid var(--teal); }
+  button:disabled { opacity: 0.5; cursor: default; }
+  .tabs { display: flex; gap: 8px; margin-bottom: 4px; }
+  .tabs button { margin-top: 0; }
+  .tabs button.active { background: var(--teal); color: #04211d; }
+  .tabs button:not(.active) { background: transparent; color: var(--teal); border: 1px solid var(--teal); }
+
+  /* Market tabs */
+  .tablist { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 14px; }
+  .tab {
+    font-family: var(--mono); font-size: 15px; font-weight: 700; letter-spacing: 0.03em;
+    padding: 11px 10px; border-radius: 8px; background: var(--panel);
+    border: 1px solid var(--line); color: var(--ink-dim); cursor: pointer; margin: 0;
+    text-align: left; line-height: 1.2;
+  }
+  .tab small {
+    display: block; font-size: 10.5px; font-weight: 500; letter-spacing: 0.1em;
+    text-transform: uppercase; color: var(--ink-faint); margin-top: 3px;
+  }
+  .tab[aria-selected="true"] { color: var(--ink); border-color: var(--up); background: var(--panel-2); }
+  .tab[aria-selected="true"] small { color: var(--ink-dim); }
+  .tab:focus-visible { outline: 2px solid var(--up); outline-offset: 2px; }
+  .tab .star-tab { color: var(--ink-faint); font-size: 13px; margin-left: 6px; }
+  .tab .star-tab.on { color: var(--amber); }
+  .tab.glow-2 {
+    border-color: rgba(255,176,32,0.75);
+    box-shadow: 0 0 0 1px rgba(255,176,32,0.35), 0 0 14px rgba(255,176,32,0.38), 0 0 30px rgba(255,176,32,0.16);
+  }
+  .tab.glow-3 {
+    border-color: #ff6a1a; color: var(--ink);
+    box-shadow: 0 0 0 1px rgba(255,106,26,0.70), 0 0 20px rgba(255,106,26,0.65), 0 0 46px rgba(255,106,26,0.34);
+  }
+  [data-theme="light"] .tab.glow-2 { border-color: rgba(156,106,0,0.8); }
+  [data-theme="light"] .tab.glow-3 { border-color: #c24e00; }
+  .tab.tab-flash { animation: tabFlash 1.1s ease-out; }
+  @keyframes tabFlash {
+    0% { box-shadow: 0 0 0 1px rgba(255,176,32,0.9), 0 0 18px rgba(255,176,32,0.85); }
+    100% { box-shadow: 0 0 0 1px rgba(255,176,32,0), 0 0 0 rgba(255,176,32,0); }
+  }
+  .legend {
+    font-family: var(--mono); font-size: 11.5px; line-height: 1.5;
+    color: var(--ink-faint); margin: -6px 0 14px 2px;
+  }
+
+  /* Dash grids */
+  .dash { display: grid; gap: 14px; margin-bottom: 14px; }
+  .dash-top { grid-template-columns: 1.05fr 0.95fr 1.3fr; }
+  .dash-mid { grid-template-columns: 2fr 1fr; }
+  .dash-low { grid-template-columns: 1fr 1fr; }
+  @media (max-width: 920px) { .dash-top, .dash-mid, .dash-low { grid-template-columns: 1fr; } }
+  .dash .panel { margin-bottom: 0; }
+
+  /* Signal panel */
+  .badge {
+    font-family: var(--mono); font-size: 11px; font-weight: 700; text-transform: uppercase;
+    border-radius: 6px; padding: 5px 8px; border: 1px solid var(--amber);
+    color: var(--amber); background: var(--amber-bg); white-space: nowrap;
+  }
+  .sig-big {
+    font-family: var(--mono); font-size: clamp(76px, 11vw, 96px); font-weight: 800;
+    letter-spacing: -0.03em; line-height: 1; margin: 6px 0 4px;
+  }
+  .sig-big.up { color: var(--up); text-shadow: 0 0 30px rgba(46,229,157,0.45); }
+  .sig-big.down { color: var(--amber); text-shadow: 0 0 30px rgba(255,176,32,0.45); }
+  .wait-big {
+    font-family: var(--mono); font-size: clamp(25px, 4.2vw, 33px); font-weight: 800;
+    line-height: 1.15; margin: 10px 0 8px;
+  }
+  .hold-bar { height: 6px; border-radius: 3px; background: var(--line); overflow: hidden; margin: 10px 0 6px; }
+  .hold-bar > div { height: 100%; background: var(--teal); }
+  .sig-note { font-size: 13.5px; color: var(--ink-dim); line-height: 1.55; }
+  .raw-row {
+    border-top: 1px dashed var(--line); margin-top: 12px; padding-top: 10px;
+    font-size: 13.5px; color: var(--ink-dim);
+  }
+  .sig-minis { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-top: 12px; }
+  @media (max-width: 520px) { .sig-minis { grid-template-columns: 1fr; } }
+
+  /* Gauge */
+  .gauge-wrap { text-align: center; }
+  .gauge-pct { font-family: var(--mono); font-size: 46px; font-weight: 800; line-height: 1; margin-top: -6px; }
+  .gauge-label { font-family: var(--mono); font-size: 11px; font-weight: 700; letter-spacing: 0.1em; text-transform: uppercase; color: var(--ink-faint); margin-top: 4px; }
+  .gauge-rows { margin-top: 12px; text-align: left; }
+  .gauge-rows .row { display: flex; justify-content: space-between; gap: 8px; padding: 6px 0; border-top: 1px solid var(--line-soft); font-size: 13.5px; }
+  .gauge-rows .row span:first-child { color: var(--ink-dim); }
+  .gauge-rows .row span:last-child { font-family: var(--mono); font-weight: 700; }
+
+  /* Explainer */
+  .explainer-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px 20px; }
+  @media (max-width: 640px) { .explainer-grid { grid-template-columns: 1fr; } }
+  .explainer-item h3 { font-family: var(--mono); font-size: 11px; font-weight: 700; letter-spacing: 0.1em; text-transform: uppercase; margin: 0 0 4px; color: var(--ink); }
+  .explainer-item p { font-size: 13.5px; line-height: 1.55; color: var(--ink-dim); margin: 0; }
+  .warn-box {
+    border: 1px solid rgba(255,176,32,0.4); background: var(--amber-bg);
+    border-radius: 8px; padding: 11px 12px; margin-top: 14px; font-size: 13.5px; line-height: 1.55; color: var(--ink-dim);
+  }
+  .warn-box strong { font-family: var(--mono); font-size: 11px; letter-spacing: 0.1em; color: var(--amber); display: block; margin-bottom: 4px; }
+
+  /* How the line moved */
+  .lm-stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 12px; }
+  @media (max-width: 520px) { .lm-stats { grid-template-columns: repeat(2, 1fr); } }
+  .lm-stat { background: var(--panel-2); border: 1px solid var(--line-soft); border-radius: 8px; padding: 9px 12px; }
+  .lm-stat .k { font-family: var(--mono); font-size: 10.5px; font-weight: 700; letter-spacing: 0.1em; text-transform: uppercase; color: var(--ink-faint); }
+  .lm-stat .v { font-family: var(--mono); font-size: 15px; font-weight: 700; margin-top: 2px; }
+  .lm-stat .v.up { color: var(--up); }
+  .lm-stat .v.down { color: var(--amber); }
+  .lm-note { font-size: 12px; color: var(--ink-faint); margin-top: 10px; }
+  .chart-box { overflow-x: auto; }
+  .candle-box { min-height: 190px; display: flex; align-items: center; justify-content: center; }
+  .candle-box svg { width: 100%; }
+  .settled-sub { border-top: 1px solid var(--line-soft); margin-top: 14px; padding-top: 12px; }
+  .lm-res {
+    font-family: var(--mono); font-size: 11px; font-weight: 700; text-transform: uppercase;
+    border-radius: 5px; padding: 4px 8px;
+  }
+  .lm-res.yes { color: var(--up); background: var(--up-bg); }
+  .lm-res.no { color: var(--amber); background: var(--amber-bg); }
+
+  /* Book / levels */
+  .book-row { display: grid; grid-template-columns: 64px 1fr 76px; gap: 8px; align-items: center; padding: 5px 0; border-top: 1px solid var(--line-soft); font-family: var(--mono); font-size: 13px; }
+  .book-row:first-of-type { border-top: none; }
+  .book-row .sz { text-align: right; color: var(--ink-dim); }
+  .sizebar { height: 6px; border-radius: 3px; background: var(--line); overflow: hidden; }
+  .sizebar > div { height: 100%; }
+  .sizebar.yes > div { background: var(--up); }
+  .sizebar.no > div { background: var(--amber); }
+  table.kv { width: 100%; border-collapse: collapse; font-size: 13.5px; }
+  table.kv th, table.kv td { text-align: left; padding: 6px 4px; border-top: 1px solid var(--line-soft); }
+  table.kv th { font-family: var(--mono); font-size: 10.5px; letter-spacing: 0.1em; text-transform: uppercase; color: var(--ink-faint); }
+  table.kv td.num { font-family: var(--mono); font-weight: 700; }
+  .kind-chip {
+    font-family: var(--mono); font-size: 10.5px; font-weight: 700; border: 1px solid var(--line);
+    border-radius: 5px; padding: 3px 7px; color: var(--ink-dim); white-space: nowrap;
+  }
+  .splitbar { display: flex; height: 14px; border-radius: 7px; overflow: hidden; background: var(--line); margin: 10px 0; }
+  .splitbar .yes { background: var(--up); }
+  .splitbar .no { background: var(--amber); }
+  .verdict { font-family: var(--mono); font-size: 23px; font-weight: 700; margin: 4px 0; }
+
+  /* Kraken depth ladder (ported from Pulse: same layout, same classes) */
+  .kraken-note { font-size: 12.5px; color: var(--ink-faint); margin: 0 0 12px; line-height: 1.55; }
+  .book-status { font-family: var(--mono); font-size: 11px; color: var(--ink-faint); margin-top: 12px; }
+  .imb-label { display: flex; justify-content: space-between; gap: 10px; flex-wrap: wrap; font-family: var(--mono); font-size: 10.5px; letter-spacing: 0.12em; text-transform: uppercase; color: var(--ink-faint); margin-bottom: 6px; }
+  .imb-bar { display: flex; height: 10px; border-radius: 5px; overflow: hidden; background: var(--line-soft); }
+  .imb-bar .b { background: var(--up); height: 100%; transition: width 0.5s ease; }
+  .imb-bar .a { background: var(--down); height: 100%; transition: width 0.5s ease; }
+  .imb-vals { display: flex; justify-content: space-between; gap: 10px; flex-wrap: wrap; font-family: var(--mono); font-size: 12.5px; margin-top: 6px; }
+  .imb-vals .b { color: var(--up); font-weight: 700; }
+  .imb-vals .a { color: var(--down); font-weight: 700; }
+  .depth-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin-top: 14px; }
+  @media (max-width: 520px) { .depth-grid { grid-template-columns: 1fr; } }
+  .depth-side { font-family: var(--mono); font-size: 11px; font-weight: 700; letter-spacing: 0.12em; margin-bottom: 6px; }
+  .depth-side.bids { color: var(--up); } .depth-side.asks { color: var(--down); }
+  .depth-head { display: grid; grid-template-columns: 1fr auto auto; gap: 10px; font-family: var(--mono); font-size: 10px; letter-spacing: 0.1em; text-transform: uppercase; color: var(--ink-faint); padding: 0 7px 4px; }
+  .depth-head span:nth-child(2), .depth-head span:nth-child(3) { text-align: right; min-width: 62px; }
+  .depth-row { position: relative; display: grid; grid-template-columns: 1fr auto auto; gap: 10px; font-family: var(--mono); font-size: 12.5px; padding: 5px 7px; margin-bottom: 4px; border-radius: 4px; overflow: hidden; background: var(--row-bg); }
+  .depth-row .bar { position: absolute; top: 0; bottom: 0; border-radius: 3px; transition: width 0.5s ease; }
+  .depth-row.bid .bar { right: 0; background: linear-gradient(90deg, rgba(46,229,157,0.06), rgba(46,229,157,0.30)); box-shadow: inset -2px 0 0 rgba(46,229,157,0.5); }
+  .depth-row.ask .bar { left: 0; background: linear-gradient(270deg, rgba(255,93,108,0.06), rgba(255,93,108,0.30)); box-shadow: inset 2px 0 0 rgba(255,93,108,0.5); }
+  .depth-row span { position: relative; z-index: 1; }
+  .depth-row .pr { font-weight: 700; }
+  .depth-row .sz, .depth-row .tot { text-align: right; min-width: 62px; }
+  .depth-row .tot { color: var(--ink-dim); }
+  .depth-meta { display: flex; gap: 8px 18px; flex-wrap: wrap; font-family: var(--mono); font-size: 12.5px; color: var(--ink-dim); margin-top: 10px; }
+  .depth-meta b { color: var(--ink); font-weight: 700; }
+
+  /* Polymarket BTC 5-minute tab (ported from Pulse: same layout) */
+  .poly-count { font-family: var(--mono); font-size: 15px; font-weight: 700; margin: 6px 0 2px; }
+  .poly-pcts { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin: 10px 0 4px; }
+  .poly-pct .k { font-family: var(--mono); font-size: 11px; font-weight: 700; letter-spacing: 0.1em; text-transform: uppercase; color: var(--ink-faint); }
+  .poly-pct .v { font-family: var(--mono); font-size: 34px; font-weight: 800; line-height: 1.1; }
+  .poly-pct.up .v { color: var(--up); }
+  .poly-pct.down .v { color: var(--amber); }
+  .poly-pct .s { font-family: var(--mono); font-size: 13px; color: var(--ink-dim); margin-top: 2px; }
+
+  /* Broader Market (ported from Pulse: same layout, same classes) */
+  .extras { margin-top: 22px; }
+  .extras-head { margin-bottom: 12px; }
+  .extras-title { font-family: var(--mono); font-size: 13px; font-weight: 700; letter-spacing: 0.14em; text-transform: uppercase; color: var(--ink-dim); }
+  .extras-sub { font-size: 13.5px; color: var(--ink-faint); margin-top: 4px; line-height: 1.55; }
+  .extras-grid { display: grid; grid-template-columns: 0.9fr 1.6fr; gap: 14px; align-items: stretch; }
+  .extras-grid .panel { margin-bottom: 0; }
+  @media (max-width: 920px) { .extras-grid { grid-template-columns: 1fr; } }
+  .src-tag {
+    font-family: var(--mono); font-size: 10.5px; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase;
+    color: var(--teal); border: 1px solid var(--line); border-radius: 5px; padding: 4px 7px; white-space: nowrap;
+  }
+  .spot-label { font-family: var(--mono); font-size: 11px; letter-spacing: 0.14em; text-transform: uppercase; color: var(--ink-faint); margin-bottom: 4px; }
+  .fng-value { font-family: var(--mono); font-size: 58px; font-weight: 800; line-height: 1; letter-spacing: -0.03em; }
+  .fng-class { font-family: var(--mono); font-size: 16px; font-weight: 700; margin-top: 6px; }
+  .fng-bar { position: relative; height: 10px; border-radius: 5px; margin-top: 16px;
+    background: linear-gradient(90deg, #d92d3f 0%, #e85d3d 22%, #ffb020 45%, #a8c256 68%, #2ee59d 100%); }
+  [data-theme="light"] .fng-bar { background: linear-gradient(90deg, #d92d3f 0%, #e85d3d 22%, #c98a00 45%, #6d9c2e 68%, #0b9668 100%); }
+  .fng-marker { position: absolute; top: -4px; width: 4px; height: 18px; background: var(--ink); border-radius: 2px; transform: translateX(-2px); }
+  .fng-scale { display: flex; justify-content: space-between; font-family: var(--mono); font-size: 10px; color: var(--ink-faint); margin-top: 6px; letter-spacing: 0.04em; }
+  .fng-meta { font-size: 12.5px; color: var(--ink-faint); margin-top: 12px; line-height: 1.55; }
+  .majors { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 14px; }
+  @media (max-width: 520px) { .majors { grid-template-columns: 1fr; } }
+  .major { background: var(--panel-2); border: 1px solid var(--line-soft); border-radius: 8px; padding: 10px 12px; }
+  .major .sym { font-family: var(--mono); font-size: 11px; font-weight: 700; letter-spacing: 0.1em; color: var(--ink-faint); }
+  .major .pr { font-family: var(--mono); font-size: 19px; font-weight: 700; margin-top: 2px; }
+  .major .hl { font-family: var(--mono); font-size: 11px; color: var(--ink-faint); margin-top: 3px; line-height: 1.5; }
+  .pct { font-family: var(--mono); font-weight: 700; font-size: 13px; }
+  .pct.up { color: var(--up); } .pct.down { color: var(--down); }
+  .mover-row { display: grid; grid-template-columns: 64px 1fr auto auto; gap: 10px; align-items: center; padding: 8px 0; border-bottom: 1px solid var(--line-soft); }
+  .mover-row:last-child { border-bottom: none; }
+  .mover-sym { font-family: var(--mono); font-size: 14px; font-weight: 700; }
+  .mover-bar-wrap { height: 8px; background: var(--line-soft); border-radius: 4px; overflow: hidden; min-width: 40px; }
+  .mover-bar { height: 100%; border-radius: 4px; }
+  .mover-bar.up { background: var(--up); } .mover-bar.down { background: var(--down); }
+  .mover-pr { font-family: var(--mono); font-size: 13.5px; text-align: right; }
+  .mover-vol { font-family: var(--mono); font-size: 11px; color: var(--ink-faint); }
+  .cg-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 0 22px; }
+  @media (max-width: 640px) { .cg-grid { grid-template-columns: 1fr; } }
+  .cg-row { display: flex; align-items: baseline; gap: 10px; padding: 9px 0; border-bottom: 1px solid var(--line-soft); }
+  .cg-row:last-child { border-bottom: none; }
+  .cg-name { font-weight: 600; font-size: 14.5px; }
+  .cg-sym { font-family: var(--mono); font-size: 11px; font-weight: 700; letter-spacing: 0.08em; color: var(--ink-faint); }
+  .cg-pr { font-family: var(--mono); font-size: 15px; font-weight: 700; margin-left: auto; text-align: right; }
+  .cg-note { font-size: 12.5px; color: var(--ink-faint); margin-top: 12px; line-height: 1.55; }
+
+  /* Track record / entries */
+  .tr-cells { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; text-align: center; }
+  .tr-cell { background: var(--panel-2); border: 1px solid var(--line-soft); border-radius: 8px; padding: 12px 8px; }
+  .tr-cell .v { font-family: var(--mono); font-size: 26px; font-weight: 800; }
+  .tr-cell .k { font-family: var(--mono); font-size: 10.5px; text-transform: uppercase; letter-spacing: 0.1em; color: var(--ink-faint); margin-top: 2px; }
+  /* Today panel */
+  .today-cells { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; text-align: center; }
+  @media (max-width: 640px) { .today-cells { grid-template-columns: repeat(2, 1fr); } }
+  .today-row { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; flex-wrap: wrap; padding: 9px 0; border-top: 1px solid var(--line-soft); font-size: 13.5px; }
+  .today-row .mkt { font-weight: 700; }
+  .today-row .nums { font-family: var(--mono); font-size: 12.5px; color: var(--ink-dim); text-align: right; }
+  /* Confirmation strip */
+  .confirm-markers { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-top: 10px; }
+  @media (max-width: 640px) { .confirm-markers { grid-template-columns: 1fr; } }
+  .confirm-marker { background: var(--panel-2); border: 1px solid var(--line-soft); border-radius: 8px; padding: 10px 12px; }
+  .confirm-marker .k { font-family: var(--mono); font-size: 10.5px; font-weight: 700; letter-spacing: 0.1em; text-transform: uppercase; color: var(--ink-faint); }
+  .confirm-marker .v { font-family: var(--mono); font-size: 15px; font-weight: 700; margin-top: 3px; }
+  .confirm-marker .v.up { color: var(--up); }
+  .confirm-marker .v.down { color: var(--amber); }
+  .confirm-marker .v.neutral { color: var(--ink-dim); }
+  .confirm-marker .s { font-size: 12px; color: var(--ink-dim); margin-top: 2px; }
+  .confirm-count { font-family: var(--mono); font-size: 20px; font-weight: 700; margin: 8px 0 2px; }
+  .confirm-count.up { color: var(--up); }
+  .confirm-count.down { color: var(--amber); }
+  .confirm-strip.all-up { border-color: var(--up); background: linear-gradient(180deg, var(--up-bg), transparent 140px), var(--panel); }
+  .confirm-strip.all-down { border-color: var(--amber); background: linear-gradient(180deg, var(--amber-bg), transparent 140px), var(--panel); }
+  .chips { display: flex; flex-wrap: wrap; gap: 6px; margin: 10px 0; }
+  .chip {
+    font-family: var(--mono); font-size: 11px; font-weight: 700; text-transform: uppercase;
+    border: 1px solid var(--line); border-radius: 6px; padding: 5px 8px; color: var(--ink-dim);
+  }
+  .entry {
+    border-left: 3px solid var(--line); padding: 8px 10px; margin: 8px 0;
+    background: var(--row-bg); border-radius: 0 8px 8px 0; font-size: 13.5px;
+  }
+  .entry.win { border-left-color: var(--up); }
+  .entry.loss { border-left-color: var(--amber); }
+  .entry .meta { color: var(--ink-faint); font-size: 12px; font-family: var(--mono); }
+  .outcome { font-family: var(--mono); font-size: 11px; font-weight: 700; border-radius: 5px; padding: 3px 7px; }
+  .outcome.win { color: var(--up); background: var(--up-bg); }
+  .outcome.loss { color: var(--amber); background: var(--amber-bg); }
+  .outcome.pending { color: var(--amber); background: var(--amber-bg); }
+
+  /* Callouts */
+  .callout { border-left: 3px solid var(--teal); padding: 8px 10px; margin: 8px 0; background: var(--panel-2); border-radius: 0 8px 8px 0; }
+  .callout .meta { color: var(--ink-faint); font-size: 0.85rem; font-family: var(--mono); }
+
+  /* Pills */
+  .pill {
+    display: inline-block; font-size: 0.8rem; border: 1px solid var(--line);
+    border-radius: 999px; padding: 2px 10px; margin-right: 6px; color: var(--ink-dim);
+    font-family: var(--mono); font-weight: 700; text-transform: uppercase; letter-spacing: 0.06em;
+  }
+  .pill.vip { color: var(--amber); border-color: var(--amber); }
+  .pill.free { color: var(--teal); border-color: var(--teal); }
+
+  /* Glossary */
+  .glossary { display: grid; grid-template-columns: 1fr 1fr; gap: 0 32px; }
+  @media (max-width: 640px) { .glossary { grid-template-columns: 1fr; } }
+  .glossary .item { display: grid; grid-template-columns: 132px 1fr; gap: 12px; padding: 9px 0; border-bottom: 1px solid var(--line-soft); }
+  @media (max-width: 520px) { .glossary .item { grid-template-columns: 1fr; gap: 2px; } }
+  .glossary dt { font-family: var(--mono); font-size: 12px; font-weight: 700; margin: 0; }
+  .glossary dd { font-size: 13.5px; line-height: 1.55; color: var(--ink-dim); margin: 0; }
+
+  /* Link card */
+  .link-card { display: block; text-decoration: none; color: var(--ink); cursor: pointer; }
+  .link-card:hover { border-color: var(--teal); }
+  .link-card .kicker { font-family: var(--mono); font-size: 12px; font-weight: 700; letter-spacing: 0.14em; text-transform: uppercase; color: var(--ink-dim); }
+  .link-card .title { font-size: 19px; font-weight: 700; margin: 4px 0; }
+  .link-card .title .arrow { color: var(--teal); }
+  .link-card .sub { font-size: 13.5px; color: var(--ink-dim); max-width: 640px; margin: 0; }
+
+  /* Footer / misc */
+  footer { color: var(--ink-faint); font-size: 13px; line-height: 1.6; padding: 18px 0 24px; border-top: 1px solid var(--line-soft); margin-top: 26px; }
+  .row { display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; }
+  .stale {
+    border: 1px solid rgba(255,176,32,0.45); background: var(--amber-bg); border-radius: 8px;
+    padding: 10px 12px; font-size: 13.5px; color: var(--amber); margin-bottom: 14px;
+  }
+  .wake { text-align: center; padding: 34px 20px; }
+  .wake .spinner {
+    width: 34px; height: 34px; border-radius: 50%; border: 3px solid var(--line);
+    border-top-color: var(--up); margin: 0 auto 14px; animation: spin 0.9s linear infinite;
+  }
+  @keyframes spin { to { transform: rotate(360deg); } }
+  .wake h2 { font-size: 19px; font-weight: 700; margin: 0 0 6px; }
+  .wake p { max-width: 420px; margin: 0 auto; font-size: 14px; color: var(--ink-dim); }
+  .wake .wait { font-family: var(--mono); font-size: 12px; color: var(--ink-faint); margin-top: 10px; }
+  .big-price { font-family: var(--mono); font-size: 40px; font-weight: 800; line-height: 1.1; }
+  .toprow { display: grid; grid-template-columns: 44px 1fr 90px 130px; gap: 10px; align-items: center; padding: 8px 0; border-top: 1px solid var(--line-soft); font-size: 13.5px; }
+  .toprow:first-of-type { border-top: none; }
+  .toprow .rank { font-family: var(--mono); font-weight: 700; color: var(--ink-faint); }
+  .toprow .t { font-weight: 600; }
+  .toprow .tk { font-family: var(--mono); font-size: 11px; color: var(--ink-faint); }
+  .toprow .yes { font-family: var(--mono); font-weight: 700; text-align: right; }
+  .toprow .vol { font-family: var(--mono); font-size: 12px; color: var(--ink-dim); text-align: right; }
+  @media (max-width: 640px) { .toprow { grid-template-columns: 32px 1fr 70px; } .toprow .vol { display: none; } }
+  svg.spark { display: block; margin-top: 8px; }
+  .star-btn { background: none; border: none; color: var(--ink-faint); font-size: 1.3rem; padding: 0 4px; margin: 0; cursor: pointer; }
+  .star-btn.on { color: var(--amber); }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div class="brand-row">
+      <h1><span class="pulse-dot" id="pulse-dot"></span>BTC Oracle Pro</h1>
+      <button type="button" class="theme-btn" id="theme-btn">Light mode</button>
+    </div>
+    <p class="tagline">The fifteen-minute BTC window, live. Paper only — this app never trades.</p>
+    <p class="feed-status" id="feed-status"><span class="dot"></span><span id="feed-status-text">Connecting to the live feed…</span></p>
+  </header>
+
+  <div class="banner">UNVALIDATED — v1 logic, no validated edge. Signals are paper-only until they pass 100+ paper trades plus out-of-sample validation. Not financial advice.</div>
+
+  <!-- Auth -->
+  <section class="panel" id="auth-card">
+    <div class="tabs">
+      <button id="tab-signin" class="active" type="button">Sign in</button>
+      <button id="tab-signup" type="button">Create account</button>
+    </div>
+    <form id="auth-form">
+      <label for="email">Email</label>
+      <input id="email" type="email" autocomplete="email" required>
+      <label for="password">Password</label>
+      <input id="password" type="password" autocomplete="current-password" required minlength="8">
+      <div id="signup-extra" class="hidden">
+        <label>
+          <input id="age-confirm" type="checkbox"> I confirm that I am 18 years old or older.
+        </label>
+        <label style="display:block; margin-top: 8px;">
+          <input id="terms-agree" type="checkbox"> I have read and agree to the <a href="/terms" target="_blank" rel="noopener">Terms of Use</a> and the <a href="/refund-policy" target="_blank" rel="noopener">Refund and Cancellation Policy</a>. I understand that BTC Oracle Pro provides information and signals only — it is not financial advice, it does not place trades for me, and results are never guaranteed. I also understand that all subscription payments are non-refundable, and that I can cancel at any time with access continuing until the end of the period I have paid for.
+        </label>
+        <p class="muted">By creating an account you agree to the <a href="/terms" target="_blank" rel="noopener">Terms of Use</a> and the <a href="/refund-policy" target="_blank" rel="noopener">Refund and Cancellation Policy</a>. No payment is taken at signup — VIP is a separate, optional subscription.</p>
+        <p class="muted">Passwords cannot be reset by email yet — the owner resets them. Choose a password you will remember, or keep it in a password manager.</p>
+      </div>
+      <div class="error hidden" id="auth-error"></div>
+      <button id="auth-submit" type="submit">Sign in</button>
+    </form>
+  </section>
+
+  <!-- App -->
+  <section id="app-view" class="hidden">
+    <div class="panel">
+      <div class="row">
+        <div>
+          <span class="pill free" id="tier-pill">Free</span>
+          <span id="account-email" class="muted"></span>
+          <span id="sub-status" class="muted"></span>
+        </div>
+        <button class="secondary" id="logout-btn" type="button">Sign out</button>
+      </div>
+      <p class="muted" id="validation-note" style="margin: 10px 0 0;"></p>
+      <div id="subscription-block" class="hidden" style="margin-top: 12px;">
+        <strong>Subscription</strong>
+        <div id="subscription-line" class="muted"></div>
+        <p class="muted" style="margin: 8px 0 0;">Cancel anytime — you keep VIP until the end of the period you paid for. No refunds.</p>
+        <button class="secondary" id="portal-btn" type="button">Manage subscription</button>
+        <div class="error hidden" id="portal-error"></div>
+      </div>
+      <div id="vip-subscribe-block" class="hidden" style="margin-top: 12px;">
+        <strong>VIP — $25/month</strong>
+        <p class="muted" style="margin: 8px 0;">VIP is $25/month, billed through Stripe, and renews automatically until you cancel. All payments are non-refundable — see the <a href="/refund-policy" target="_blank" rel="noopener">Refund and Cancellation Policy</a>. Cancelling stops renewal and your VIP access continues until the end of the period you have paid for. BTC Oracle Pro is information only, not financial advice, and no result is guaranteed.</p>
+        <button class="secondary" id="subscribe-btn" type="button">Subscribe to VIP</button>
+        <p class="muted" id="subscribe-note" style="margin: 8px 0 0;"></p>
+        <div class="error hidden" id="subscribe-error"></div>
+      </div>
+      <div id="agreement-line" class="muted" style="margin-top: 12px;"></div>
+    </div>
+
+    <div class="stale hidden" id="stale-banner">The feed hasn't answered in a bit. The numbers below are the last ones it sent — this page keeps retrying and will refresh them the moment it responds.</div>
+
+    <div class="panel" id="callouts-card">
+      <div class="panel-head"><h2 class="panel-title">Timely callouts</h2></div>
+      <div id="callouts-body" class="muted">Loading…</div>
+    </div>
+
+    <div class="tablist" id="market-tabs" role="tablist" aria-label="Markets"></div>
+    <p class="legend" id="tab-legend">Glowing tab — amber = price moved 2× its usual wiggle from target · orange = 3× or more · a brief flash = a market flipped direction mid-window. Movement only, not a call. Gold's daily market lives inside the Gold tab.</p>
+
+    <div id="panes">
+      <div class="panel wake" id="wake-panel">
+        <div class="spinner"></div>
+        <h2>Waking the feed</h2>
+        <p>The live feed runs on a free server that sleeps when idle. The first load can take up to a minute — this page keeps retrying on its own. Nothing here is shown until real numbers arrive.</p>
+        <p class="wait" id="wake-wait">waiting 0s · retrying automatically</p>
+      </div>
+    </div>
+
+    <div class="panel hidden" id="not-served-panel">
+      <div class="panel-head"><h2 class="panel-title">Not served yet</h2></div>
+      <div id="not-served-body" class="muted"></div>
+    </div>
+
+    <!-- ============ BROADER MARKET — FREE PUBLIC FEEDS ============ -->
+    <section class="extras" aria-label="Broader market from free public feeds">
+      <div class="extras-head">
+        <div class="extras-title">Broader market</div>
+        <p class="extras-sub">Wider crypto context from three free public feeds, each labeled by source. These are spot-market views for context only — none of them is a Kalshi market, none carries a Pulse signal, and none is Kalshi volume or tape.</p>
+      </div>
+      <div class="extras-grid">
+        <section class="panel" aria-label="Fear and Greed Index">
+          <div class="panel-head"><span class="panel-title">Market mood</span><span class="src-tag">Alternative.me</span></div>
+          <div id="fngBody"><p class="sig-note">Loading the Fear &amp; Greed Index…</p></div>
+          <div class="book-status" id="fng-fresh"></div>
+        </section>
+        <section class="panel" aria-label="Binance US top movers and 24-hour stats">
+          <div class="panel-head"><span class="panel-title">Top movers · 24h</span><span class="src-tag">Binance.US</span></div>
+          <div id="binanceBody"><p class="sig-note">Loading Binance.US markets…</p></div>
+          <div class="book-status" id="binance-fresh"></div>
+        </section>
+      </div>
+      <section class="panel" aria-label="More coins from CoinGecko" style="margin-top: 14px;">
+        <div class="panel-head"><span class="panel-title">More coins · spot only</span><span class="src-tag">CoinGecko</span></div>
+        <div id="cgBody"><p class="sig-note">Loading CoinGecko spot prices…</p></div>
+        <p class="cg-note">Spot only, like gold — a live price and its 24-hour change, with no Kalshi market and no Pulse signal behind it. Source: CoinGecko free public feed.</p>
+        <div class="book-status" id="cg-fresh"></div>
+      </section>
+    </section>
+
+    <div class="panel">
+      <div class="panel-head"><h2 class="panel-title">Today</h2><span class="fresh" id="today-date">—</span></div>
+      <div id="today-body" class="muted">Loading…</div>
+    </div>
+
+    <div class="panel">
+      <div class="panel-head"><h2 class="panel-title">Daily results note</h2><span class="fresh">UNVALIDATED</span></div>
+      <div id="results-body" class="muted">Loading…</div>
+    </div>
+
+    <a class="panel link-card" href="https://muse.ai/s/improving-predictions-wxf6fxfvxpgxyya/ed1YLNJXh6pUt8_GswYMHVnPzZ-0kHVqV5_s-NR97ZQ">
+      <div class="kicker">Improving predictions</div>
+      <div class="title">How the predictions get better <span class="arrow">→</span></div>
+      <p class="sub">The step-by-step plan for earning a better signal — testing book imbalance on captured data, adding faster inputs, and validating properly before anything counts. Nothing on that page changes the live signal until it has been tested and approved.</p>
+    </a>
+
+    <div class="panel">
+      <div class="panel-head"><h2 class="panel-title">Glossary — words used on this page</h2></div>
+      <div class="glossary">
+        <div class="item"><dt>Target</dt><dd>The line price has to beat at the window close. It is the 60-second average price in the minute before the window opened.</dd></div>
+        <div class="item"><dt>Sigma (σ)</dt><dd>The market's usual 1-minute wiggle — how much it normally moves in one minute. Moves are judged against it: 2× sigma is a big move for that market, 3× sigma is bigger still.</dd></div>
+        <div class="item"><dt>Cone</dt><dd>The shaded band on the window chart: the target plus and minus one sigma (±1σ), projected to the close. A rough range for normal wiggle, not a guarantee.</dd></div>
+        <div class="item"><dt>Held call</dt><dd>A call whose direction stayed the same for 3 straight minutes in this window. Without that, the page says no held call and the market is choppy.</dd></div>
+        <div class="item"><dt>ENTER / WAIT</dt><dd>ENTER appears only when confidence is 60 or higher and the call has held steady. WAIT means no call right now.</dd></div>
+        <div class="item"><dt>Book imbalance</dt><dd>Which side of the Kalshi order book — YES or NO — has more contracts stacked on it right now. Shown for display only; it does not feed the signal.</dd></div>
+        <div class="item"><dt>YES price</dt><dd>What the market charges for the YES side, in cents. It is the market's own price for "price finishes above target" — for example, 62¢ reads like the market pricing that outcome around 62%. It is the market's price, not the Pulse signal.</dd></div>
+      </div>
+    </div>
+  </section>
+
+  <footer>
+    18+ only. BTC Oracle Pro is a data display, not financial advice. Every signal is UNVALIDATED v1 logic. All results are published, wins and losses. No money is held here, and nothing here places a trade.<br>
+    How the predictions get better: <a href="https://muse.ai/s/improving-predictions-wxf6fxfvxpgxyya/ed1YLNJXh6pUt8_GswYMHVnPzZ-0kHVqV5_s-NR97ZQ">Improving Predictions</a>.
+  </footer>
+</div>
+
+<script>
+const $ = (id) => document.getElementById(id);
+const MARKET_LABELS = {
+  btc_15m: "BTC · 15 min", eth_15m: "ETH · 15 min", gold: "Gold · daily",
+  gold_15m: "Gold · 15 min", sol_15m: "SOL · 15 min", xrp_15m: "XRP · 15 min",
+  doge_15m: "DOGE · 15 min", bnb_15m: "BNB · 15 min", silver_15m: "Silver · 15 min",
+};
+const TAB_DEFS = [
+  { key: "btc_15m", label: "BTC", sub: "15-minute window", series: "KXBTC15M", signal: true },
+  { key: "eth_15m", label: "ETH", sub: "15-minute window", series: "KXETH15M", signal: true },
+  { key: "gold", label: "Gold", sub: "15-minute window", series: "KXGOLD15M", signal: false, dailyKey: "gold", windowKey: "gold_15m" },
+  { key: "sol_15m", label: "SOL", sub: "15-minute window", series: "KXSOL15M", signal: false },
+  { key: "xrp_15m", label: "XRP", sub: "15-minute window", series: "KXXRP15M", signal: false },
+  { key: "doge_15m", label: "DOGE", sub: "15-minute window", series: "KXDOGE15M", signal: false },
+  { key: "bnb_15m", label: "BNB", sub: "15-minute window", series: "KXBNB15M", signal: false },
+  { key: "silver_15m", label: "Silver", sub: "15-minute window", series: "KXSILVER15M", signal: false },
+  { key: "polymarket", label: "Polymarket", sub: "BTC · 5-minute", series: null, signal: false },
+  { key: "top", label: "Top Markets", sub: "Kalshi · by volume", series: null, signal: false },
+];
+const CANDLE_SERIES = {
+  btc_15m: "KXBTC15M", eth_15m: "KXETH15M", gold_15m: "KXGOLD15M",
+  sol_15m: "KXSOL15M", xrp_15m: "KXXRP15M", doge_15m: "KXDOGE15M",
+  bnb_15m: "KXBNB15M", silver_15m: "KXSILVER15M",
+};
+let mode = "signin";
+let me = null;
+let liveData = null;
+let lastLiveAt = 0;
+let activeTab = "btc_15m";
+let tabs = [];
+let held = {};       // key -> {ticker, dir, since}
+let lastAbove = {};  // key -> boolean (for flip flash)
+let candlesCache = {};
+let recordsCache = {};
+let entriesCache = null;
+let todayCache = { KXBTC15M: null, KXETH15M: null };
+let windowsCache = null;
+let signalsCache = null;
+let topMarketsCache = null;
+let krakenCache = {}; // tab key -> { ok, stale, at, bids, asks, bidTotal, askTotal, bidPct }
+let krakenTimer = null;
+let polyTimer = null;
+let fngTimer = null;
+let binanceTimer = null;
+let cgTimer = null;
+let wakeStartedAt = Date.now();
+let liveTimer = null;
+let slowTimer = null;
+
+function getWatchlist() {
+  try {
+    const v = JSON.parse(localStorage.getItem("btc-oracle-watchlist") || "[]");
+    return Array.isArray(v) ? v.filter((x) => typeof x === "string") : [];
+  } catch (e) { return []; }
+}
+function setWatchlist(list) {
+  try { localStorage.setItem("btc-oracle-watchlist", JSON.stringify(list)); }
+  catch (e) { /* private mode / quota: watchlist just will not persist */ }
+}
+function esc(s) {
+  return String(s == null ? "" : s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+}
+function fmtUsd(v, spot) {
+  if (v === null || v === undefined) return "—";
+  const d = spot && spot < 1 ? 6 : spot && spot < 10 ? 4 : 2;
+  return "$" + Number(v).toLocaleString(undefined, { minimumFractionDigits: d, maximumFractionDigits: d });
+}
+function fmtPct(v, digits) {
+  if (v === null || v === undefined) return "—";
+  return (v >= 0 ? "+" : "") + Number(v).toFixed(digits === undefined ? 2 : digits) + "%";
+}
+function fmtTimeET(iso) {
+  try {
+    return new Date(iso).toLocaleTimeString("en-US", { timeZone: "America/New_York", hour: "numeric", minute: "2-digit" });
+  } catch (e) { return ""; }
+}
+function fmtDateET(iso) {
+  try {
+    return new Date(iso).toLocaleDateString("en-US", { timeZone: "America/New_York", month: "short", day: "numeric" });
+  } catch (e) { return ""; }
+}
+function agoText(ts) {
+  const s = Math.max(0, Math.round((Date.now() - ts) / 1000));
+  if (s < 5) return "just now";
+  if (s < 60) return s + "s ago";
+  return Math.floor(s / 60) + "m ago";
+}
+function fmtMMSS(sec) {
+  if (sec === null || sec === undefined || isNaN(sec)) return "—";
+  const s = Math.max(0, Math.round(sec));
+  return Math.floor(s / 60) + ":" + String(s % 60).padStart(2, "0");
+}
+function sparklineSVG(candles) {
+  if (!candles || candles.length < 2) return "";
+  const closes = candles.map(c => c.c);
+  const min = Math.min.apply(null, closes), max = Math.max.apply(null, closes);
+  const w = 260, h = 44, pad = 3;
+  const range = (max - min) || 1;
+  const pts = closes.map((c, i) => {
+    const x = pad + (i / (closes.length - 1)) * (w - 2 * pad);
+    const y = pad + (1 - (c - min) / range) * (h - 2 * pad);
+    return x.toFixed(1) + "," + y.toFixed(1);
+  }).join(" ");
+  const up = closes[closes.length - 1] >= closes[0];
+  const color = up ? "#2dd4bf" : "#f59e0b";
+  return '<svg class="spark" width="' + w + '" height="' + h + '" viewBox="0 0 ' + w + ' ' + h + '">'
+    + '<polyline points="' + pts + '" fill="none" stroke="' + color + '" stroke-width="2"/></svg>';
+}
+async function api(path, opts) {
+  const res = await fetch(path, Object.assign({ credentials: "same-origin" }, opts || {}));
+  let body = null;
+  try { body = await res.json(); } catch (e) { body = null; }
+  if (!res.ok) {
+    const err = new Error((body && body.detail) || ("Request failed: " + res.status));
+    err.status = res.status;
+    throw err;
+  }
+  return body;
+}
+function showError(el, err) { el.textContent = err.message; el.classList.remove("hidden"); }
+function hideError(el) { el.textContent = ""; el.classList.add("hidden"); }
+function setFeedStatus(text, warn) {
+  $("feed-status-text").textContent = text;
+  $("feed-status").classList.toggle("warn", !!warn);
+}
+
+/* ---- theme ---- */
+function applyTheme(t) {
+  document.documentElement.setAttribute("data-theme", t);
+  $("theme-btn").textContent = t === "light" ? "Dark mode" : "Light mode";
+  try { localStorage.setItem("btc-oracle-theme", t); } catch (e) {}
+}
+(function initTheme() {
+  let t = "dark";
+  try { t = localStorage.getItem("btc-oracle-theme") || "dark"; } catch (e) {}
+  applyTheme(t === "light" ? "light" : "dark");
+})();
+$("theme-btn").addEventListener("click", () => {
+  const cur = document.documentElement.getAttribute("data-theme") === "light" ? "light" : "dark";
+  applyTheme(cur === "light" ? "dark" : "light");
+});
+
+/* ---- auth (unchanged behavior) ---- */
+/* Terms + Refund Policy (added 2026-11-18): Create account stays
+   disabled until BOTH boxes are ticked. The server enforces the same
+   rule — this is only the visible gate. */
+function updateAuthButton() {
+  const btn = $("auth-submit");
+  if (mode === "signup") {
+    btn.disabled = !($("age-confirm").checked && $("terms-agree").checked);
+  } else {
+    btn.disabled = false;
+  }
+}
+function setMode(m) {
+  mode = m;
+  $("tab-signin").classList.toggle("active", m === "signin");
+  $("tab-signup").classList.toggle("active", m === "signup");
+  $("signup-extra").classList.toggle("hidden", m !== "signup");
+  $("auth-submit").textContent = m === "signin" ? "Sign in" : "Create account";
+  $("password").setAttribute("autocomplete", m === "signin" ? "current-password" : "new-password");
+  hideError($("auth-error"));
+  updateAuthButton();
+}
+$("tab-signin").addEventListener("click", () => setMode("signin"));
+$("tab-signup").addEventListener("click", () => setMode("signup"));
+$("age-confirm").addEventListener("change", updateAuthButton);
+$("terms-agree").addEventListener("change", updateAuthButton);
+$("auth-form").addEventListener("submit", async (ev) => {
+  ev.preventDefault();
+  const btn = $("auth-submit");
+  btn.disabled = true;
+  hideError($("auth-error"));
+  try {
+    const payload = { email: $("email").value, password: $("password").value };
+    if (mode === "signup") {
+      payload.age_confirm = $("age-confirm").checked;
+      payload.terms_agree = $("terms-agree").checked;
+      await api("/auth/signup", {
+        method: "POST", headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(payload),
+      });
+    } else {
+      await api("/auth/login", {
+        method: "POST", headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(payload),
+      });
+    }
+    await refresh();
+  } catch (err) {
+    showError($("auth-error"), err);
+  } finally {
+    btn.disabled = false;
+  }
+});
+$("logout-btn").addEventListener("click", async () => {
+  try { await api("/auth/logout", { method: "POST" }); } catch (e) {}
+  me = null;
+  liveData = null;
+  if (liveTimer) { clearInterval(liveTimer); liveTimer = null; }
+  if (slowTimer) { clearInterval(slowTimer); slowTimer = null; }
+  if (krakenTimer) { clearInterval(krakenTimer); krakenTimer = null; }
+  if (polyTimer) { clearInterval(polyTimer); polyTimer = null; }
+  if (fngTimer) { clearInterval(fngTimer); fngTimer = null; }
+  if (binanceTimer) { clearInterval(binanceTimer); binanceTimer = null; }
+  if (cgTimer) { clearInterval(cgTimer); cgTimer = null; }
+  $("app-view").classList.add("hidden");
+  $("auth-card").classList.remove("hidden");
+  setFeedStatus("Connecting to the live feed…", false);
+});
+$("portal-btn").addEventListener("click", async () => {
+  const btn = $("portal-btn");
+  btn.disabled = true;
+  hideError($("portal-error"));
+  try {
+    const data = await api("/billing/portal", { method: "POST" });
+    if (data && data.url) window.open(data.url, "_blank"); else throw new Error("Billing portal link unavailable.");
+  } catch (err) {
+    showError($("portal-error"), err);
+  } finally {
+    btn.disabled = false;
+  }
+});
+$("subscribe-btn").addEventListener("click", async () => {
+  /* Checkout wiring is the follow-on step after validation: the Stripe
+     $25/month price and checkout session do not exist yet, so the
+     button only ever reaches this message until they are connected. */
+  showError($("subscribe-error"), new Error("VIP checkout is not set up yet — the $25/month price and Stripe checkout are connected after validation."));
+});
+
+async function refresh() {
+  try {
+    me = await api("/me");
+  } catch (err) {
+    $("auth-card").classList.remove("hidden");
+    $("app-view").classList.add("hidden");
+    return;
+  }
+  $("auth-card").classList.add("hidden");
+  $("app-view").classList.remove("hidden");
+  $("account-email").textContent = me.email;
+  const pill = $("tier-pill");
+  pill.textContent = me.vip_effective ? "VIP" : "Free";
+  pill.className = "pill " + (me.vip_effective ? "vip" : "free");
+  $("sub-status").textContent = me.subscription_status && me.subscription_status !== "none"
+    ? "Subscription: " + me.subscription_status : "";
+  $("validation-note").textContent = me.validation_unlocked
+    ? "VIP gate is open."
+    : "VIP opens after the 100-window validation passes. Until then every account is free, and no VIP status can be granted.";
+  const subBlock = $("subscription-block");
+  if (me.subscription_status && me.subscription_status !== "none") {
+    subBlock.classList.remove("hidden");
+    const line = $("subscription-line");
+    if (me.subscription_cancel_at_period_end && me.subscription_current_period_end) {
+      const end = new Date(me.subscription_current_period_end)
+        .toLocaleDateString(undefined, { month: "long", day: "numeric", year: "numeric" });
+      line.textContent = "VIP until " + end + " — cancels then. You keep access until the end of the period you paid for.";
+    } else if (me.subscription_status === "active") {
+      line.textContent = "Active — renews at the end of the period.";
+    } else {
+      line.textContent = "Subscription: " + me.subscription_status + ".";
+    }
+  } else {
+    subBlock.classList.add("hidden");
+  }
+  /* VIP subscribe (added 2026-11-18): shown only when there is no
+     subscription. The reminder line above the button is the docx's
+     verbatim checkout line. The button stays disabled while the VIP
+     gate is locked; checkout wiring (Stripe price + session) is the
+     follow-on step after validation. */
+  const vipBlock = $("vip-subscribe-block");
+  const subBtn = $("subscribe-btn");
+  if (!me.subscription_status || me.subscription_status === "none") {
+    vipBlock.classList.remove("hidden");
+    if (me.validation_unlocked) {
+      subBtn.disabled = true;
+      $("subscribe-note").textContent = "VIP checkout is not connected yet. No charge can be made from this page.";
+    } else {
+      subBtn.disabled = true;
+      $("subscribe-note").textContent = "VIP opens after the 100-window validation passes. Until then every account is free, and no VIP status can be granted.";
+    }
+  } else {
+    vipBlock.classList.add("hidden");
+  }
+  /* Signup agreement (added 2026-11-18): show the user their own
+     agreement — version and date — with links to the current pages. */
+  try {
+    const ag = await api("/auth/agreement");
+    const line = $("agreement-line");
+    if (ag && ag.agreement) {
+      const a = ag.agreement;
+      const when = new Date(a.agreed_at).toLocaleString(undefined, { year: "numeric", month: "long", day: "numeric", hour: "2-digit", minute: "2-digit", timeZoneName: "short" });
+      line.innerHTML = "Your agreement: Terms " + esc(a.terms_version) + " (effective " + esc(a.terms_effective_date) + "), agreed " + esc(when) + ". <a href=\"/terms\" target=\"_blank\" rel=\"noopener\">Terms of Use</a> &middot; <a href=\"/refund-policy\" target=\"_blank\" rel=\"noopener\">Refund and Cancellation Policy</a>";
+    } else {
+      line.innerHTML = "No signup agreement recorded for this account. <a href=\"/terms\" target=\"_blank\" rel=\"noopener\">Terms of Use</a> &middot; <a href=\"/refund-policy\" target=\"_blank\" rel=\"noopener\">Refund and Cancellation Policy</a>";
+    }
+  } catch (e) {
+    $("agreement-line").textContent = "";
+  }
+  wakeStartedAt = Date.now();
+  await Promise.all([loadCallouts(), refreshLive(), refreshSlow(true)]);
+  if (!liveTimer) liveTimer = setInterval(refreshLive, 5000);
+  if (!slowTimer) slowTimer = setInterval(() => refreshSlow(false), 60000);
+  pollKraken();
+  if (!krakenTimer) krakenTimer = setInterval(pollKraken, 15000);
+  pollPoly();
+  if (!polyTimer) polyTimer = setInterval(pollPoly, 5000);
+  pollFng(); pollBinance(); pollCg();
+  if (!fngTimer) fngTimer = setInterval(pollFng, 300000);
+  if (!binanceTimer) binanceTimer = setInterval(pollBinance, 60000);
+  if (!cgTimer) cgTimer = setInterval(pollCg, 90000);
+}
+
+/* ---- callouts (VIP only; free sees the locked message) ---- */
+async function loadCallouts() {
+  const body = $("callouts-body");
+  try {
+    const data = await api("/app/callouts");
+    if (!data.callouts || !data.callouts.length) {
+      body.textContent = "No actionable callouts right now. A callout appears when an ENTER signal is logged at minute 9 or earlier.";
+      return;
+    }
+    body.innerHTML = data.callouts.map(c => {
+      const out = c.outcome === "win" ? "held for a win" : c.outcome === "loss" ? "did not hold" : "still open";
+      return '<div class="callout"><strong>' + esc(c.series) + ' ' + esc(c.direction) + '</strong> — '
+        + esc(c.confidence_pct) + '% confidence, minute ' + esc(c.minute)
+        + ' <span class="meta">(' + esc(c.window) + ' · ' + out + ')</span><br>'
+        + '<span class="muted">' + esc(c.reason) + '</span></div>';
+    }).join("");
+  } catch (err) {
+    if (err.status === 403) {
+      body.innerHTML = "<strong>Callouts are a VIP feature.</strong><br>" + esc(err.message)
+        + "<br><span class='muted'>Free accounts see the live windows and signals below and can watch for a call themselves.</span>";
+    } else {
+      body.textContent = "Callouts could not be loaded: " + err.message;
+    }
+  }
+}
+
+/* ---- live data + tabs ---- */
+function marketOf(def) {
+  if (!liveData || !liveData.markets) return null;
+  if (def.key === "gold") return liveData.markets[def.windowKey] || null;
+  return liveData.markets[def.key] || null;
+}
+function dailyGold() {
+  return (liveData && liveData.markets && liveData.markets.gold) || null;
+}
+function glowLevel(m) {
+  if (!m) return 0;
+  const sig = m.sigma_1m_usd;
+  const dist = m.spot_vs_target_usd;
+  if (sig === null || sig === undefined || !sig || dist === null || dist === undefined) return 0;
+  const x = Math.abs(dist) / sig;
+  if (x >= 3) return 3;
+  if (x >= 2) return 2;
+  return 0;
+}
+function buildTabs() {
+  const starred = getWatchlist();
+  const defs = [];
+  TAB_DEFS.forEach((d) => {
+    if (d.key === "top") {
+      if (liveData && liveData.top_markets) defs.push(d);
+      return;
+    }
+    if (d.key === "polymarket") {
+      // Client-side Polymarket feed — no Kalshi market object in /app/live.
+      defs.push(d);
+      return;
+    }
+    if (d.key === "gold") {
+      if (liveData && liveData.markets && (liveData.markets.gold_15m || liveData.markets.gold)) defs.push(d);
+      return;
+    }
+    if (liveData && liveData.markets && liveData.markets[d.key]) defs.push(d);
+  });
+  // Starred market tabs sort first (device-only watchlist), keeping Pulse order otherwise.
+  defs.sort((a, b) => {
+    const sa = (a.key === "top" || a.key === "polymarket") ? 0 : (starred.includes(a.key) ? 1 : 0);
+    const sb = (b.key === "top" || b.key === "polymarket") ? 0 : (starred.includes(b.key) ? 1 : 0);
+    return sb - sa;
+  });
+  tabs = defs;
+  if (!tabs.some(t => t.key === activeTab)) activeTab = tabs.length ? tabs[0].key : "btc_15m";
+}
+function renderTabs() {
+  const host = $("market-tabs");
+  host.innerHTML = "";
+  tabs.forEach((d) => {
+    const b = document.createElement("button");
+    b.type = "button";
+    b.className = "tab";
+    b.setAttribute("role", "tab");
+    b.setAttribute("aria-selected", d.key === activeTab ? "true" : "false");
+    const starred = getWatchlist().includes(d.key);
+    b.innerHTML = esc(d.label) + ((d.key !== "top" && d.key !== "polymarket")
+      ? '<span class="star-tab' + (starred ? " on" : "") + '" data-star="' + esc(d.key) + '" title="Star this market">★</span>'
+      : "") + "<small>" + esc(d.sub) + "</small>";
+    const m = marketOf(d);
+    const g = d.key === "top" ? 0 : glowLevel(m);
+    if (g === 2) b.classList.add("glow-2");
+    if (g === 3) b.classList.add("glow-3");
+    b.addEventListener("click", (ev) => {
+      if (ev.target && ev.target.getAttribute && ev.target.getAttribute("data-star")) {
+        const key = ev.target.getAttribute("data-star");
+        const list = getWatchlist();
+        const i = list.indexOf(key);
+        if (i >= 0) list.splice(i, 1); else list.push(key);
+        setWatchlist(list);
+        buildTabs();
+        renderTabs();
+        renderPane(activeTab);
+        ev.stopPropagation();
+        return;
+      }
+      activeTab = d.key;
+      renderTabs();
+      renderPane(activeTab);
+    });
+    host.appendChild(b);
+  });
+}
+function updateHeldAndFlash() {
+  const now = Date.now();
+  tabs.forEach((d) => {
+    if (!d.signal) return;
+    const m = marketOf(d);
+    if (!m || !m.market || !m.signal) return;
+    const ticker = m.market.ticker;
+    const dir = m.signal.direction;
+    const above = m.above_target;
+    const h = held[d.key];
+    if (!h || h.ticker !== ticker) {
+      held[d.key] = { ticker: ticker, dir: dir, since: now };
+    } else if (h.dir !== dir) {
+      held[d.key] = { ticker: ticker, dir: dir, since: now };
+    }
+    if (lastAbove[d.key] !== undefined && lastAbove[d.key] !== above) {
+      const btn = document.querySelector('#market-tabs .tab[aria-selected="true"]');
+      const tabBtns = document.querySelectorAll("#market-tabs .tab");
+      tabBtns.forEach((tb) => {
+        if (tb.textContent.indexOf(d.label) === 0) {
+          tb.classList.remove("tab-flash");
+          void tb.offsetWidth;
+          tb.classList.add("tab-flash");
+        }
+      });
+      void btn;
+    }
+    lastAbove[d.key] = above;
+  });
+}
+async function refreshLive() {
+  try {
+    const data = await api("/app/live");
+    liveData = data;
+    lastLiveAt = Date.now();
+    $("stale-banner").classList.add("hidden");
+    const wake = $("wake-panel");
+    if (wake) wake.remove();
+    // Broader Market and Polymarket BTC 5m now have their own feeds on this
+    // page (client-side), so both are dropped from the server's not-served
+    // list here; the server list is untouched. When the filtered list is
+    // empty — the case now — the panel stays hidden.
+    const notServed = (data.not_served_yet || []).filter((x) => x !== "Broader Market" && x !== "Polymarket BTC 5m");
+    const nsPanel = $("not-served-panel");
+    if (nsPanel) {
+      if (notServed.length) {
+        nsPanel.classList.remove("hidden");
+        $("not-served-body").textContent = "Not served yet: " + notServed.join(", ")
+          + ". These markets arrive with their own feed later — nothing here stands in for them.";
+      } else {
+        nsPanel.classList.add("hidden");
+      }
+    }
+    const asOf = (data.markets && data.markets.btc_15m && data.markets.btc_15m.as_of)
+      || (data.markets && data.markets.eth_15m && data.markets.eth_15m.as_of);
+    const asOfMs = asOf ? new Date(asOf).getTime() : lastLiveAt;
+    const ageSec = Math.max(0, Math.round((Date.now() - asOfMs) / 1000));
+    const updated = agoText(asOfMs);
+    if (ageSec > 30) {
+      $("stale-banner").classList.remove("hidden");
+      setFeedStatus("Stale · last update " + updated, true);
+    } else {
+      setFeedStatus("Live · updated " + updated, false);
+    }
+    buildTabs();
+    updateHeldAndFlash();
+    renderTabs();
+    renderPane(activeTab);
+  } catch (err) {
+    setFeedStatus("The feed hasn't answered in a bit", true);
+    $("stale-banner").classList.remove("hidden");
+    const w = $("wake-wait");
+    if (w) w.textContent = "waiting " + Math.round((Date.now() - wakeStartedAt) / 1000) + "s · retrying automatically";
+  }
+}
+async function refreshSlow(first) {
+  const jobs = [];
+  jobs.push(fetch("/candles?series=KXBTC15M", { credentials: "same-origin" }).then(r => { if (!r.ok) throw new Error(r.status); return r.json(); }).then(d => { if (Array.isArray(d.candles)) candlesCache.KXBTC15M = { at: Date.now(), candles: d.candles }; }).catch(() => {}));
+  jobs.push(fetch("/candles?series=KXETH15M", { credentials: "same-origin" }).then(r => { if (!r.ok) throw new Error(r.status); return r.json(); }).then(d => { if (Array.isArray(d.candles)) candlesCache.KXETH15M = { at: Date.now(), candles: d.candles }; }).catch(() => {}));
+  jobs.push(api("/track-record?series=KXBTC15M").then(d => { recordsCache.KXBTC15M = d; }).catch(() => {}));
+  jobs.push(api("/track-record?series=KXETH15M").then(d => { recordsCache.KXETH15M = d; }).catch(() => {}));
+  jobs.push(api("/entries?limit=50").then(d => { entriesCache = d || []; }).catch(() => {}));
+  // Today panel: one fetch per series at the endpoint's max (200). A series
+  // can produce at most 96 windows x 2 directions = 192 rows a day, so 200
+  // always covers the full day; the entry log's limit=50 fetch stays as-is.
+  jobs.push(api("/entries?limit=200&series=KXBTC15M").then(d => { todayCache.KXBTC15M = d || []; }).catch(() => {}));
+  jobs.push(api("/entries?limit=200&series=KXETH15M").then(d => { todayCache.KXETH15M = d || []; }).catch(() => {}));
+  jobs.push(api("/windows?limit=10").then(d => { windowsCache = d || []; }).catch(() => {}));
+  jobs.push(api("/signals?limit=20").then(d => { signalsCache = d || []; }).catch(() => {}));
+  if (!topMarketsCache && liveData && !liveData.top_markets) {
+    jobs.push(fetch("/top-markets", { credentials: "same-origin" }).then(r => r.json()).then(d => { topMarketsCache = d; }).catch(() => {}));
+  }
+  await Promise.all(jobs);
+  renderToday();
+  if (liveData) renderPane(activeTab);
+  if (first) loadResults();
+}
+
+/* ---- pane rendering ---- */
+function windowBounds(def, m) {
+  if (windowsCache) {
+    const w = windowsCache.find(x => x.ticker === (m.market && m.market.ticker));
+    if (w) return { open: new Date(w.opened).getTime(), close: new Date(w.closed).getTime(), target: w.target_usd };
+  }
+  const min = (m.market && m.market.minute_of_15) || 0;
+  const close = Date.now() + ((m.market && m.market.closes_in_seconds) || 0) * 1000;
+  return { open: close - 900000, close: close, target: m.target_usd };
+}
+async function ensureCandles(series) {
+  const c = candlesCache[series];
+  if (c && c.at && (Date.now() - c.at < 60000)) return c.candles;
+  try {
+    const d = await fetch("/candles?series=" + series, { credentials: "same-origin" })
+      .then(r => { if (!r.ok) throw new Error(r.status); return r.json(); });
+    if (!Array.isArray(d.candles)) throw new Error("bad candles payload");
+    candlesCache[series] = { at: Date.now(), candles: d.candles };
+    return candlesCache[series].candles;
+  } catch (e) { return (c && c.candles) || []; }
+}
+function candlesInWindow(candles, open, close) {
+  return (candles || []).filter(c => c.t * 1000 >= open && c.t * 1000 < close);
+}
+function explainerHTML(signalMarket) {
+  if (!signalMarket) {
+    return '<div class="panel"><div class="panel-head"><h2 class="panel-title">What you are looking at</h2><span class="fresh">no signal on this tab</span></div>'
+      + '<p class="sig-note">This tab has no Pulse signal — it shows the live window only. A signal for this market needs its own strategy and validation run.</p>'
+      + '<div class="explainer-grid">'
+      + '<div class="explainer-item"><h3>Sigma (σ) — usual wiggle</h3><p>How much this market usually moves in 1 minute — its usual 1-minute wiggle. This page uses it to judge whether a move is small or large for this market.</p></div>'
+      + '<div class="explainer-item"><h3>Cone on the chart</h3><p>The shaded band on the chart. It is the target plus and minus one sigma (±1σ) — a rough range for normal wiggle, not a guarantee.</p></div>'
+      + '<div class="explainer-item"><h3>UP / DOWN here</h3><p>On this tab, above or below target is just where price sits right now. There is no UP or DOWN call, no confidence %, and no ENTER / WAIT here.</p></div>'
+      + '</div></div>';
+  }
+  return '<div class="panel"><div class="panel-head"><h2 class="panel-title">What the signal means</h2><span class="badge">Unvalidated</span></div>'
+    + '<p class="sig-note">A quick read of this tab in plain English — what each word and number below is actually saying.</p>'
+    + '<div class="explainer-grid">'
+    + '<div class="explainer-item"><h3>UP / DOWN</h3><p>The call for where price finishes when the window closes. UP means price finishes above its target. DOWN means price finishes below its target.</p></div>'
+    + '<div class="explainer-item"><h3>Confidence %</h3><p>How far price sits from target compared with this market\'s usual 1-minute wiggle. Higher means further from target right now — not a promise that it stays there.</p></div>'
+    + '<div class="explainer-item"><h3>ENTER / WAIT</h3><p>ENTER appears only when confidence is 60 or higher and the call has held steady. WAIT means no call right now.</p></div>'
+    + '<div class="explainer-item"><h3>Held call</h3><p>The direction stayed the same for 3 straight minutes in this window. If it has not, the page says no held call — the market is choppy — instead of flipping with every change.</p></div>'
+    + '<div class="explainer-item"><h3>Sigma (σ) — usual wiggle</h3><p>How much this market usually moves in 1 minute — its usual 1-minute wiggle. This page uses it to judge whether a move is small or large for this market.</p></div>'
+    + '<div class="explainer-item"><h3>Cone on the chart</h3><p>The shaded band on the chart. It is the target plus and minus one sigma (±1σ) — a rough range for normal wiggle, not a guarantee.</p></div>'
+    + '</div>'
+    + '<div class="warn-box"><strong>What the signal is not</strong>This signal is UNVALIDATED — it has not finished testing. It is not financial advice and not a recommendation to trade. A high confidence % is not a guarantee — price can cross back before the window closes.</div>'
+    + '</div>';
+}
+function signalPanelHTML(def, m) {
+  const sig = m.signal;
+  if (!sig) {
+    return '<div class="panel"><div class="panel-head"><h2 class="panel-title">Signal · 15-minute ' + esc(def.label) + '</h2><span class="badge">Unvalidated</span></div>'
+      + '<p class="sig-note">' + esc(m.signal_note || ("No " + def.label + " signal — this tab shows the live window, target and the market's own price. A signal needs its own strategy and validation run.")) + '</p></div>';
+  }
+  const h = held[def.key] || null;
+  const heldMs = h ? (Date.now() - h.since) : 0;
+  const isHeld = h && heldMs >= 180000 && h.dir === sig.direction;
+  const heldLabel = Math.floor(Math.min(heldMs, 180000) / 1000);
+  const heldMMSS = Math.floor(heldLabel / 60) + ":" + String(heldLabel % 60).padStart(2, "0");
+  const minute = (m.market && m.market.minute_of_15 !== undefined && m.market.minute_of_15 !== null)
+    ? Math.floor(m.market.minute_of_15) : "—";
+  const dirClass = sig.direction === "UP" ? "up" : "down";
+  let head;
+  if (isHeld) {
+    head = '<div class="sig-big ' + dirClass + '">' + esc(sig.direction) + '</div>'
+      + '<p class="sig-note">Held call — ' + esc(sig.direction) + ' has held for 3:00 in this window.</p>';
+  } else {
+    const pct = Math.min(100, Math.round((heldMs / 180000) * 100));
+    head = '<div class="wait-big">WAIT — no held call</div>'
+      + '<div class="hold-bar"><div style="width:' + pct + '%"></div></div>'
+      + '<p class="sig-note">Raw v1 is ' + esc(sig.direction) + ' · held ' + heldMMSS + ' of 3:00 · minute ' + esc(minute) + ' of 15</p>';
+  }
+  const sigmaTxt = (m.sigma_1m_usd === null || m.sigma_1m_usd === undefined) ? "—" : fmtUsd(m.sigma_1m_usd, m.spot_usd);
+  const closesIn = (m.market && m.market.closes_in_seconds !== undefined && m.market.closes_in_seconds !== null)
+    ? Math.max(0, Math.round(m.market.closes_in_seconds)) + "s" : "—";
+  return '<div class="panel"><div class="panel-head"><h2 class="panel-title">Signal</h2><span class="badge">Unvalidated</span></div>'
+    + head
+    + '<div class="raw-row">Raw v1 signal · live · unfiltered — ' + esc(sig.direction) + ' · ' + esc(sig.confidence_pct) + '% confidence</div>'
+    + '<div class="sig-minis">'
+    + '<div class="mini"><div class="k">Spot</div><div class="v">' + esc(fmtUsd(m.spot_usd, m.spot_usd)) + '</div></div>'
+    + '<div class="mini"><div class="k">Closes in</div><div class="v">' + esc(closesIn) + '</div></div>'
+    + '<div class="mini"><div class="k">1-min σ</div><div class="v">' + esc(sigmaTxt) + '</div></div>'
+    + '</div>'
+    + '<p class="sig-note" style="margin-top:12px;">The verdict at the top of this panel is the only call this page makes on this tab: a held call is the same unvalidated v1 signal, shown only after one direction holds for 3:00 inside this window. The raw v1 read underneath is shown for the record — unfiltered, but not the call. Still UNVALIDATED — a steadier display, never a validated call.</p>'
+    + '</div>';
+}
+function gaugeHTML(def, m) {
+  const sig = m.signal;
+  if (!sig) return "";
+  const conf = sig.confidence_pct;
+  const modelUp = sig.direction === "UP" ? conf : 100 - conf;
+  const modelDown = 100 - modelUp;
+  const book = m.kalshi_book || {};
+  const yesMid = (book.yes_bid_cents !== undefined && book.yes_ask_cents !== undefined)
+    ? (book.yes_bid_cents + book.yes_ask_cents) / 2 : null;
+  const impliedYes = yesMid === null ? null : yesMid;
+  const impliedNo = impliedYes === null ? null : 100 - impliedYes;
+  const showBlend = impliedYes !== null && Math.abs(modelUp - impliedYes) <= 20;
+  const blended = showBlend ? ((modelUp + impliedYes) / 2) : null;
+  return '<div class="panel"><div class="panel-head"><h2 class="panel-title">Confidence</h2></div>'
+    + '<div class="gauge-wrap">'
+    + '<svg width="200" height="112" viewBox="0 0 200 112">'
+    + '<defs><linearGradient id="gaugeGrad" x1="0" y1="0" x2="1" y2="0">'
+    + '<stop offset="0%" stop-color="#ff6a1a"/><stop offset="45%" stop-color="#ffb020"/><stop offset="100%" stop-color="#2dd4bf"/>'
+    + '</linearGradient></defs>'
+    + '<path d="M 10 100 A 90 90 0 0 1 190 100" fill="none" style="stroke:var(--line)" stroke-width="13" stroke-linecap="round" pathLength="100" stroke-dasharray="100 100"/>'
+    + '<path d="M 10 100 A 90 90 0 0 1 190 100" fill="none" stroke="url(#gaugeGrad)" stroke-width="13" stroke-linecap="round" pathLength="100" stroke-dasharray="' + conf + ' 100"/>'
+    + '</svg>'
+    + '<div class="gauge-pct">' + esc(conf) + '%</div>'
+    + '<div class="gauge-label">Model prob · ' + esc(sig.direction) + '</div>'
+    + '</div>'
+    + '<div class="gauge-rows">'
+    + '<div class="row"><span>Model P(UP)</span><span>' + modelUp.toFixed(1) + '%</span></div>'
+    + '<div class="row"><span>Model P(DOWN)</span><span>' + modelDown.toFixed(1) + '%</span></div>'
+    + (impliedYes !== null
+      ? '<div class="row"><span>Kalshi implied P(YES)</span><span>' + impliedYes.toFixed(1) + '%</span></div>'
+        + '<div class="row"><span>Kalshi implied P(NO)</span><span>' + impliedNo.toFixed(1) + '%</span></div>'
+      : '<div class="row"><span>Kalshi implied P</span><span>—</span></div>')
+    + (showBlend ? '<div class="row"><span>Blended — plain average</span><span>' + blended.toFixed(1) + '% YES</span></div>' : '')
+    + '</div></div>';
+}
+function telemetryHTML(m) {
+  const book = m.kalshi_book || {};
+  const cell = (k, v) => '<div class="mini"><div class="k">' + k + '</div><div class="v">' + esc(v) + '</div></div>';
+  const age = m.as_of ? agoText(new Date(m.as_of).getTime()) : "—";
+  const status = book.status || "—";
+  return '<div class="panel"><div class="panel-head"><h2 class="panel-title">Kalshi live telemetry</h2><span class="fresh">' + esc(status) + '</span></div>'
+    + '<div class="sig-minis" style="grid-template-columns:repeat(2,1fr);">'
+    + cell("YES bid", book.yes_bid_cents !== undefined ? book.yes_bid_cents + "¢" : "—")
+    + cell("YES ask", book.yes_ask_cents !== undefined ? book.yes_ask_cents + "¢" : "—")
+    + cell("NO bid", book.no_bid_cents !== undefined ? book.no_bid_cents + "¢" : "—")
+    + cell("NO ask", book.no_ask_cents !== undefined ? book.no_ask_cents + "¢" : "—")
+    + '</div>'
+    + '<p class="sig-note" style="margin-top:10px;">Book updated ' + esc(age) + '. The order book is display only — it does not feed the signal.</p>'
+    + '</div>';
+}
+function momentumHTML(m) {
+  const sig = m.sigma_1m_usd;
+  const dist = m.spot_vs_target_usd;
+  let body;
+  if (sig === null || sig === undefined || !sig || dist === null || dist === undefined) {
+    body = '<p class="sig-note">Spot is ' + esc(fmtUsd(m.spot_usd, m.spot_usd)) + ' against a target of ' + esc(fmtUsd(m.target_usd, m.spot_usd)) + '. No σ right now — the usual 1-minute wiggle isn\'t available for this window, so the move can\'t be sized yet.</p>';
+  } else {
+    const x = dist / sig;
+    const where = Math.abs(x) < 1 ? "inside the ±1σ cone" : (Math.abs(x) < 2 ? "outside the ±1σ cone" : "well outside the usual wiggle");
+    const dir = dist >= 0 ? "above" : "below";
+    body = '<p class="sig-note">Spot sits ' + esc(fmtUsd(Math.abs(dist), m.spot_usd)) + ' ' + dir + ' target — ' + Math.abs(x).toFixed(1) + '× the usual 1-minute wiggle — ' + where + '.</p>';
+  }
+  return '<div class="panel"><div class="panel-head"><h2 class="panel-title">Momentum zone</h2></div>' + body
+    + '<p class="sig-note">Movement only — where price sits right now, not a call.</p></div>';
+}
+
+function lineChartSVG(candles, open, close, target, sigma, w, h) {
+  if (!candles || !candles.length) return "";
+  const closes = candles.map(c => c.c);
+  let lo = Math.min.apply(null, closes), hi = Math.max.apply(null, closes);
+  if (target !== null && target !== undefined) {
+    lo = Math.min(lo, target - (sigma || 0));
+    hi = Math.max(hi, target + (sigma || 0));
+  }
+  const pad = (hi - lo) * 0.08 || 1;
+  lo -= pad; hi += pad;
+  const X = (t) => 34 + ((t - open) / (close - open)) * (w - 44);
+  const Y = (v) => 8 + (1 - (v - lo) / (hi - lo)) * (h - 26);
+  const fmtT = (t) => {
+    const d = new Date(t);
+    return String(d.getHours()).padStart(2, "0") + ":" + String(d.getMinutes()).padStart(2, "0");
+  };
+  let svg = '<svg width="100%" viewBox="0 0 ' + w + ' ' + h + '" style="display:block">';
+  if (target !== null && target !== undefined && sigma) {
+    const yT = Y(target), yU = Y(target + sigma), yL = Y(target - sigma);
+    svg += '<polygon points="' + X(open) + ',' + yU + ' ' + X(close) + ',' + yU + ' ' + X(close) + ',' + yL + ' ' + X(open) + ',' + yL + '" fill="rgba(45,212,191,0.08)"/>';
+    svg += '<line x1="' + X(open) + '" y1="' + yT + '" x2="' + X(close) + '" y2="' + yT + '" stroke="#ffb020" stroke-width="1.5" stroke-dasharray="6 5"/>';
+    svg += '<text x="' + (X(close) - 4) + '" y="' + (yT - 5) + '" fill="#ffb020" font-size="10" font-family="JetBrains Mono, monospace" text-anchor="end">target ' + fmtUsd(target, target) + '</text>';
+  }
+  // Segments: break the line where minutes are missing (a gap stays a gap).
+  let seg = [];
+  const flush = () => {
+    if (seg.length > 1) {
+      svg += '<polyline points="' + seg.map(p => p[0].toFixed(1) + ',' + p[1].toFixed(1)).join(" ") + '" fill="none" style="stroke:var(--ink)" stroke-width="2"/>';
+    }
+    seg = [];
+  };
+  let prevT = null;
+  candles.forEach((c) => {
+    const t = c.t * 1000;
+    if (prevT !== null && t - prevT > 90000) flush();
+    seg.push([X(t), Y(c.c)]);
+    prevT = t;
+  });
+  flush();
+  const last = candles[candles.length - 1];
+  svg += '<circle cx="' + X(last.t * 1000) + '" cy="' + Y(last.c) + '" r="4" fill="#2ee59d"/>';
+  svg += '<text x="34" y="' + (h - 4) + '" fill="var(--ink-faint)" font-size="10" font-family="JetBrains Mono, monospace">window open ' + fmtT(open) + '</text>';
+  svg += '<text x="' + (w - 10) + '" y="' + (h - 4) + '" fill="var(--ink-faint)" font-size="10" font-family="JetBrains Mono, monospace" text-anchor="end">+15m</text>';
+  return svg + "</svg>";
+}
+async function chartPanelHTML(def, m) {
+  const candles = await ensureCandles(def.series);
+  const b = windowBounds(def, m);
+  const inWin = candlesInWindow(candles, b.open, b.close);
+  const svg = lineChartSVG(inWin, b.open, b.close, m.target_usd, m.sigma_1m_usd, 600, 190);
+  const note = m.target_provisional
+    ? "The dashed line is this window's target — the market's strike — this one is provisional."
+    : "The dashed line is this window's target — the market's strike.";
+  return '<div class="panel"><div class="panel-head"><h2 class="panel-title">Live window chart</h2><span class="fresh">1m closes · ±1σ cone</span></div>'
+    + (svg ? '<div class="chart-box">' + svg + '</div><p class="lm-note">' + esc(note) + '</p>'
+      : '<p class="sig-note">No completed 1-minute candles inside this window yet — the path draws itself as each minute closes. Nothing is filled in meanwhile.</p>')
+    + '</div>';
+}
+async function lineMovedHTML(def, m) {
+  const candles = await ensureCandles(def.series);
+  const b = windowBounds(def, m);
+  const inWin = candlesInWindow(candles, b.open, b.close);
+  const target = m.target_usd;
+  let stats = "";
+  if (inWin.length) {
+    const closes = inWin.map(c => c.c);
+    const first = closes[0];
+    const hi = Math.max.apply(null, closes), lo = Math.min.apply(null, closes);
+    let crossed = 0;
+    for (let i = 1; i < closes.length; i++) {
+      if ((closes[i - 1] - target) * (closes[i] - target) < 0) crossed++;
+    }
+    const vs = m.spot_vs_target_usd;
+    const vsPct = m.spot_vs_target_pct;
+    const vsCls = (vs === null || vs === undefined) ? "" : (vs >= 0 ? "up" : "down");
+    const vsTxt = (vs === null || vs === undefined) ? "—"
+      : (vs >= 0 ? "+" : "") + fmtUsd(vs, m.spot_usd) + " (" + (vsPct >= 0 ? "+" : "") + Number(vsPct).toFixed(3) + "%)";
+    stats = '<div class="lm-stats">'
+      + '<div class="lm-stat"><div class="k">Target</div><div class="v">' + esc(fmtUsd(target, m.spot_usd)) + '</div></div>'
+      + '<div class="lm-stat"><div class="k">Spot vs target</div><div class="v ' + vsCls + '">' + esc(vsTxt) + '</div></div>'
+      + '<div class="lm-stat"><div class="k">At window open</div><div class="v">' + esc(fmtUsd(first, m.spot_usd)) + '</div></div>'
+      + '<div class="lm-stat"><div class="k">Window high · closes</div><div class="v">' + esc(fmtUsd(hi, m.spot_usd)) + '</div></div>'
+      + '<div class="lm-stat"><div class="k">Window low · closes</div><div class="v">' + esc(fmtUsd(lo, m.spot_usd)) + '</div></div>'
+      + '<div class="lm-stat"><div class="k">Crossed the target</div><div class="v">' + crossed + (crossed === 1 ? " time" : " times") + '</div></div>'
+      + '</div>';
+  }
+  const svg = lineChartSVG(inWin, b.open, b.close, target, m.sigma_1m_usd, 600, 190);
+  let settled = "";
+  if (windowsCache) {
+    const s = windowsCache.filter(x => x.ticker && x.ticker.indexOf(def.series) === 0 && x.resolution !== null && x.resolution !== undefined);
+    if (s.length) {
+      const w0 = s[0];
+      const sc = candlesInWindow(candles, new Date(w0.opened).getTime(), new Date(w0.closed).getTime());
+      const ssvg = lineChartSVG(sc, new Date(w0.opened).getTime(), new Date(w0.closed).getTime(), w0.target_usd, null, 600, 130);
+      settled = '<div class="settled-sub"><div class="panel-head"><h2 class="panel-title">Just settled</h2><span class="lm-res ' + (w0.resolution === "YES" ? "yes" : "no") + '">' + esc(w0.resolution) + '</span></div>'
+        + '<p class="sig-note">' + esc(w0.ticker) + ' · target ' + esc(fmtUsd(w0.target_usd, w0.target_usd)) + '</p>'
+        + (ssvg ? '<div class="chart-box">' + ssvg + '</div>' : '')
+        + '<p class="lm-note">The resolution was judged from the final-minute spot average vs target.</p></div>';
+    }
+  }
+  const body = inWin.length
+    ? stats + '<div class="chart-box">' + svg + '</div>'
+      + '<p class="lm-note">' + esc(m.target_provisional ? "The dashed line is this window's target — the market's strike — this one is provisional." : "The dashed line is this window's target — the market's strike.") + '</p>'
+    : '<p class="sig-note">No completed 1-minute candles inside this window yet — the path draws itself as each minute closes. Nothing is filled in meanwhile.</p>';
+  return '<div class="panel"><div class="panel-head"><h2 class="panel-title">How the line moved</h2><span class="fresh">line of 1m closes</span></div>'
+    + body + settled
+    + '<p class="lm-note">Source: Coinbase spot, drawn as a line of 1-minute closes — not candlesticks. This panel shows movement only — it is not a prediction.</p></div>';
+}
+async function tapeHTML(def) {
+  const candles = await ensureCandles(def.series);
+  if (!candles || candles.length < 2) return "";
+  const m = marketOf(def);
+  const target = m ? m.target_usd : null;
+  const w = 600, h = 190;
+  const all = [];
+  candles.forEach(c => { all.push(c.h, c.l); });
+  if (target) all.push(target);
+  let lo = Math.min.apply(null, all), hi = Math.max.apply(null, all);
+  const pad = (hi - lo) * 0.08 || 1;
+  lo -= pad; hi += pad;
+  const Y = (v) => 8 + (1 - (v - lo) / (hi - lo)) * (h - 26);
+  const bw = (w - 20) / candles.length;
+  let svg = '<svg width="100%" viewBox="0 0 ' + w + ' ' + h + '" style="display:block">';
+  if (target) {
+    svg += '<line x1="10" y1="' + Y(target) + '" x2="' + (w - 10) + '" y2="' + Y(target) + '" stroke="#ffb020" stroke-width="1.5" stroke-dasharray="6 5"/>';
+  }
+  candles.forEach((c, i) => {
+    const x = 10 + i * bw + bw / 2;
+    const up = c.c >= c.o;
+    const col = up ? "#2dd4bf" : "#f59e0b";
+    svg += '<line x1="' + x.toFixed(1) + '" y1="' + Y(c.h).toFixed(1) + '" x2="' + x.toFixed(1) + '" y2="' + Y(c.l).toFixed(1) + '" stroke="' + col + '" stroke-width="1"/>';
+    svg += '<rect x="' + (x - Math.max(2, bw * 0.32)).toFixed(1) + '" y="' + Y(Math.max(c.o, c.c)).toFixed(1) + '" width="' + Math.max(2, bw * 0.64).toFixed(1) + '" height="' + Math.max(1, Math.abs(Y(c.o) - Y(c.c))).toFixed(1) + '" fill="' + col + '"/>';
+  });
+  const first = candles[0].c, last = candles[candles.length - 1].c;
+  const chg = first ? ((last - first) / first * 100) : 0;
+  svg += '<text x="10" y="' + (h - 4) + '" fill="var(--ink-faint)" font-size="10" font-family="JetBrains Mono, monospace">60 min ago</text>';
+  svg += '<text x="' + (w - 10) + '" y="' + (h - 4) + '" fill="var(--ink-faint)" font-size="10" font-family="JetBrains Mono, monospace" text-anchor="end">now</text>';
+  return '<div class="panel"><div class="panel-head"><h2 class="panel-title">1-hour tape · 1m candles</h2><span class="fresh">' + fmtPct(chg) + ' · 1h</span></div>'
+    + '<div class="chart-box">' + svg + '</div></div>';
+}
+function candleChartSVG(inWin, open, close, target, enter, w, h) {
+  // Candlesticks for the current window only. Mirrors the 1-hour tape's
+  // candle drawing, but the x-axis is the 15-minute window (one slot per
+  // minute) instead of the last hour. Display only — no signal logic.
+  if (!inWin || !inWin.length) return "";
+  const all = [];
+  inWin.forEach(c => { all.push(c.h, c.l); });
+  if (target !== null && target !== undefined) all.push(target);
+  let lo = Math.min.apply(null, all), hi = Math.max.apply(null, all);
+  const pad = (hi - lo) * 0.08 || 1;
+  lo -= pad; hi += pad;
+  const X = (t) => 34 + ((t - open) / (close - open)) * (w - 44);
+  const Y = (v) => 8 + (1 - (v - lo) / (hi - lo)) * (h - 26);
+  const fmtT = (t) => {
+    const d = new Date(t);
+    return String(d.getHours()).padStart(2, "0") + ":" + String(d.getMinutes()).padStart(2, "0");
+  };
+  const slot = (w - 44) / 15; // one slot per minute of the 15-minute window
+  let svg = '<svg width="100%" viewBox="0 0 ' + w + ' ' + h + '" style="display:block">';
+  if (target !== null && target !== undefined) {
+    const yT = Y(target);
+    svg += '<line x1="' + X(open) + '" y1="' + yT + '" x2="' + X(close) + '" y2="' + yT + '" stroke="#ffb020" stroke-width="1.5" stroke-dasharray="6 5"/>';
+    svg += '<text x="' + (X(close) - 4) + '" y="' + (yT - 5) + '" fill="#ffb020" font-size="10" font-family="JetBrains Mono, monospace" text-anchor="end">target ' + fmtUsd(target, target) + '</text>';
+  }
+  inWin.forEach((c) => {
+    const x = X(c.t * 1000);
+    const up = c.c >= c.o;
+    const col = up ? "var(--up)" : "var(--down)";
+    const bw = Math.max(2, slot * 0.6);
+    svg += '<line x1="' + x.toFixed(1) + '" y1="' + Y(c.h).toFixed(1) + '" x2="' + x.toFixed(1) + '" y2="' + Y(c.l).toFixed(1) + '" style="stroke:' + col + '" stroke-width="1"/>';
+    svg += '<rect x="' + (x - bw / 2).toFixed(1) + '" y="' + Y(Math.max(c.o, c.c)).toFixed(1) + '" width="' + bw.toFixed(1) + '" height="' + Math.max(1, Math.abs(Y(c.o) - Y(c.c))).toFixed(1) + '" style="fill:' + col + '"/>';
+  });
+  if (enter) {
+    // One marker only: a dashed vertical at the ENTER time plus one
+    // triangle at the top (UP) or bottom (DOWN) of the plot.
+    const ex = X(new Date(enter.entered_at).getTime());
+    const col = enter.direction === "UP" ? "var(--up)" : "var(--down)";
+    svg += '<line x1="' + ex.toFixed(1) + '" y1="8" x2="' + ex.toFixed(1) + '" y2="' + (h - 18) + '" style="stroke:' + col + '" stroke-width="1" stroke-dasharray="3 3"/>';
+    if (enter.direction === "UP") {
+      svg += '<polygon points="' + ex.toFixed(1) + ',10 ' + (ex - 6).toFixed(1) + ',20 ' + (ex + 6).toFixed(1) + ',20" style="fill:' + col + '"/>';
+    } else {
+      svg += '<polygon points="' + ex.toFixed(1) + ',20 ' + (ex - 6).toFixed(1) + ',10 ' + (ex + 6).toFixed(1) + ',10" style="fill:' + col + '"/>';
+    }
+  }
+  svg += '<text x="34" y="' + (h - 4) + '" fill="var(--ink-faint)" font-size="10" font-family="JetBrains Mono, monospace">window open ' + fmtT(open) + '</text>';
+  svg += '<text x="' + (w - 10) + '" y="' + (h - 4) + '" fill="var(--ink-faint)" font-size="10" font-family="JetBrains Mono, monospace" text-anchor="end">+15m</text>';
+  return svg + "</svg>";
+}
+async function candleChartHTML(def, m) {
+  // 1-minute candlesticks for the CURRENT window — BTC and ETH tabs only
+  // (called only from the signal branch of renderPane). Display only: it
+  // reads the same /candles feed the tape already uses, through the
+  // 60-second ensureCandles cache — no new fetch, no new timer, and the
+  // 5-second live refresh just re-renders what the cache already holds.
+  const candles = await ensureCandles(def.series);
+  const b = windowBounds(def, m);
+  const inWin = candlesInWindow(candles, b.open, b.close);
+  const now = Date.now();
+  const freshest = (candles && candles.length) ? candles[candles.length - 1].t * 1000 : 0;
+  const stale = !candles || !candles.length || (now - freshest > 180000);
+  const head = '<div class="panel"><div class="panel-head"><h2 class="panel-title">1-minute candles · current window</h2><span class="fresh">' + inWin.length + ' of 15 min</span></div>';
+  if (stale) {
+    return head + '<div class="candle-box"><p class="sig-note">Chart unavailable right now — the 1-minute feed has not answered recently. The rest of this tab is unaffected.</p></div></div>';
+  }
+  if (!inWin.length) {
+    return head + '<div class="candle-box"><p class="sig-note">No completed 1-minute candles in this window yet — a candle appears as each minute closes.</p></div></div>';
+  }
+  // The actionable ENTER for this window: the FIRST ENTER logged
+  // (earliest entered_at) — never one marker per re-fire.
+  let enter = null;
+  const ticker = m.market && m.market.ticker;
+  if (ticker && entriesCache) {
+    const mine = (entriesCache || []).filter(e => e.series === def.series && e.window === ticker);
+    if (mine.length) {
+      mine.sort((a, b2) => new Date(a.entered_at) - new Date(b2.entered_at));
+      enter = mine[0];
+    }
+  }
+  const svg = candleChartSVG(inWin, b.open, b.close, m.target_usd, enter, 600, 190);
+  const cap = enter
+    ? '<p class="lm-note">' + (enter.direction === "UP" ? "▲" : "▼") + ' ENTER ' + esc(enter.direction) + ' at min ' + esc(enter.minute) + ' of 15 · ' + esc(enter.confidence_pct) + '% — the actionable call for this window. One marker only; later flips are logged in the entry log, not marked here.</p>'
+    : '<p class="lm-note">No ENTER logged yet in this window — the marker appears here once confidence reaches 60%.</p>';
+  return head + '<div class="candle-box">' + svg + '</div>' + cap
+    + '<p class="lm-note">Source: Coinbase spot, 1-minute candles. The dashed line is this window\'s target. This chart shows movement only — it is not a prediction.</p></div>';
+}
+function bookHTML(m) {
+  const book = m.kalshi_book || {};
+  const yes = (book.yes_ladder || []).slice(0, 6);
+  const no = (book.no_ladder || []).slice(0, 6);
+  if (!yes.length && !no.length) return "";
+  const maxSz = Math.max.apply(null, [0].concat(yes.map(x => x.size), no.map(x => x.size))) || 1;
+  const rows = (ladder, cls, label) => ladder.map(r =>
+    '<div class="book-row"><span>' + esc(r.price_cents) + '¢</span>'
+    + '<div class="sizebar ' + cls + '"><div style="width:' + Math.round((r.size / maxSz) * 100) + '%"></div></div>'
+    + '<span class="sz">' + esc(Number(r.size).toLocaleString(undefined, { maximumFractionDigits: 0 })) + '</span></div>'
+  ).join("");
+  return '<div class="panel"><div class="panel-head"><h2 class="panel-title">Kalshi order book</h2><span class="fresh">YES/NO ladder · top 6</span></div>'
+    + '<p class="sig-note" style="margin-top:0;">YES side</p>' + rows(yes, "yes")
+    + '<p class="sig-note">NO side</p>' + rows(no, "no") + '</div>';
+}
+function levelsHTML(m) {
+  const lv = m.levels;
+  if (!lv) return "";
+  const res = lv.nearest_resistance_usd, sup = lv.nearest_support_usd;
+  const row = (list) => (list || []).slice(0, 6).map(l =>
+    '<tr><td class="num">' + esc(fmtUsd(l.price_usd, l.price_usd)) + '</td><td><span class="kind-chip">' + esc(l.kind === "round" ? "Round · psychological level" : "Swing · tested level") + '</span></td><td class="num">' + esc(l.touches) + '</td></tr>'
+  ).join("");
+  return '<div class="panel"><div class="panel-head"><h2 class="panel-title">Key levels</h2></div>'
+    + '<div class="sig-minis" style="grid-template-columns:1fr 1fr;">'
+    + '<div class="mini"><div class="k">Nearest resistance</div><div class="v" style="color:var(--amber)">' + esc(res !== null && res !== undefined ? fmtUsd(res, res) : "—") + '</div></div>'
+    + '<div class="mini"><div class="k">Nearest support</div><div class="v" style="color:var(--up)">' + esc(sup !== null && sup !== undefined ? fmtUsd(sup, sup) : "—") + '</div></div>'
+    + '</div>'
+    + '<table class="kv" style="margin-top:10px;"><thead><tr><th>Price</th><th>Kind</th><th>Touches</th></tr></thead><tbody>'
+    + row(lv.resistance) + row(lv.support) + '</tbody></table></div>';
+}
+/* The book-imbalance number, computed once and shared by the book panel and
+   the confirmation strip so the two can never disagree. Same 55/45 rule both
+   places: YES at 55% or more of the book is heavier, at 45% or less is lighter. */
+function bookImbalancePct(m) {
+  const book = m.kalshi_book || {};
+  const yes = (book.yes_ladder || []).reduce((a, r) => a + (r.size || 0), 0);
+  const no = (book.no_ladder || []).reduce((a, r) => a + (r.size || 0), 0);
+  const tot = yes + no;
+  if (!tot) return null;
+  return (yes / tot) * 100;
+}
+function imbalanceHTML(m) {
+  const yesPct = bookImbalancePct(m);
+  if (yesPct === null) return "";
+  const verdict = yesPct >= 55 ? "YES side is heavier" : (yesPct <= 45 ? "NO side is heavier" : "Book is balanced");
+  return '<div class="panel"><div class="panel-head"><h2 class="panel-title">Book imbalance — Kalshi YES vs NO</h2><span class="fresh">display only</span></div>'
+    + '<div class="splitbar"><div class="yes" style="width:' + yesPct.toFixed(1) + '%"></div><div class="no" style="width:' + (100 - yesPct).toFixed(1) + '%"></div></div>'
+    + '<div class="verdict">' + esc(verdict) + '</div>'
+    + '<p class="sig-note">YES ' + yesPct.toFixed(1) + '% · NO ' + (100 - yesPct).toFixed(1) + '% of contracts on the top of the book. Computed in the browser from the live book — it does not feed the signal, and it is parked for Stage 2 backtesting.</p></div>';
+}
+
+/* ---- Kraken spot depth (Kraken public feed, fetched directly) ----
+   Ported from Pulse: same endpoints, same display. Display only — the depth
+   ladder never feeds the signal and never gates anything, and it is a
+   different book from the Kalshi order book above: Kraken spot depth, not
+   Kalshi YES/NO depth, volume, or tape. No key. Polled every 15s for BTC
+   (XBTUSD) and ETH (ETHUSD); only the BTC and ETH tabs render the panel.
+   Failure behaviour, same as Pulse: the first failure shows an unavailable
+   message and nothing is estimated; later failures keep the last good read
+   with an amber warning, never stale numbers presented as live. */
+const KRAKEN_PAIR = { btc_15m: "XBTUSD", eth_15m: "ETHUSD" };
+const KRAKEN_UNIT = { btc_15m: "BTC", eth_15m: "ETH" };
+function fmtDepthSize(n) {
+  return Number(n).toLocaleString("en-US", { minimumFractionDigits: 3, maximumFractionDigits: 3 });
+}
+function fmtUsd2(v) {
+  if (v === null || v === undefined || isNaN(v)) return "—";
+  return "$" + Number(v).toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+}
+/* ---- Extra spot sources (piece 2): cross-exchange consensus ----
+   Display/diagnostic only — never a signal input. The server's /live
+   payload (liveData.markets.btc_15m.extra_spot) already carries the
+   Coinbase spot and the Binance.US BTCUSD spot it polls every 60s, so
+   this line needs no new request: it combines those two with the
+   Kraken mid the depth panel below already computed from the depth
+   feed this page polls every 15s. Threshold mirrors tracker.py
+   SPOT_DIVERGENCE_PCT (0.20%): ~7x the 0.01-0.03% simultaneous
+   cross-exchange dispersion measured 2026-11-18. BTC tab only. */
+const SPOT_DIVERGENCE_PCT = 0.20;
+function spotConsensusHTML(krakenMid) {
+  const num = (v) => (typeof v === "number" && isFinite(v)) ? v : null;
+  const mid = num(krakenMid);
+  if (mid === null) return "";
+  const m = (liveData && liveData.markets && liveData.markets.btc_15m) || null;
+  const ex = (m && m.extra_spot) || null;
+  if (!ex) return "";
+  const prices = [];
+  const cb = num(ex.coinbase_usd);
+  if (cb !== null) prices.push(["Coinbase", cb]);
+  prices.push(["Kraken mid", mid]);
+  const bu = num(ex.binanceus_usd);
+  if (bu !== null) prices.push(["Binance.US", bu]);
+  if (prices.length < 2) return "";
+  let worst = 0, worstPair = null;
+  for (let i = 0; i < prices.length; i++) {
+    for (let j = i + 1; j < prices.length; j++) {
+      const s = Math.abs(prices[i][1] - prices[j][1]) / ((prices[i][1] + prices[j][1]) / 2) * 100;
+      if (s > worst) { worst = s; worstPair = prices[i][0] + " vs " + prices[j][0]; }
+    }
+  }
+  const parts = prices.map((p) => p[0] + " " + fmtUsd2(p[1])).join(" · ");
+  if (worst > SPOT_DIVERGENCE_PCT) {
+    return '<div class="depth-meta" style="color:var(--amber)">Cross-exchange check: ' + esc(parts)
+      + ' — DIVERGE by ' + worst.toFixed(3) + '% (' + esc(worstPair) + ', threshold '
+      + SPOT_DIVERGENCE_PCT.toFixed(2) + '%) · diagnostic only, not a signal</div>';
+  }
+  return '<div class="depth-meta">Cross-exchange check: ' + esc(parts)
+    + ' — agree within ' + worst.toFixed(3) + '% (threshold '
+    + SPOT_DIVERGENCE_PCT.toFixed(2) + '%)</div>';
+}
+function parseKrakenBook(bidsRaw, asksRaw) {
+  const parse = (rows) => (Array.isArray(rows) ? rows : []).slice(0, 8).map((r) => ({
+    price: parseFloat(r[0]), size: parseFloat(r[1]),
+  })).filter((r) => isFinite(r.price) && isFinite(r.size));
+  const bids = parse(bidsRaw), asks = parse(asksRaw);
+  if (!bids.length && !asks.length) throw new Error("empty book");
+  let cum = 0;
+  bids.forEach((r) => { cum += r.size; r.total = cum; });
+  const bidTotal = cum;
+  cum = 0;
+  asks.forEach((r) => { cum += r.size; r.total = cum; });
+  const askTotal = cum;
+  const both = bidTotal + askTotal;
+  return {
+    ok: true, stale: false, at: Date.now(), bids: bids, asks: asks,
+    bidTotal: bidTotal, askTotal: askTotal,
+    bidPct: both > 0 ? bidTotal / both * 100 : 50,
+  };
+}
+function krakenDepthBodyHTML(key) {
+  const c = krakenCache[key];
+  const unit = KRAKEN_UNIT[key];
+  if (!c) return '<p class="sig-note">Loading Kraken depth…</p>';
+  if (!c.ok) return '<p class="sig-note">Kraken depth not available right now — Kraken\'s public feed didn\'t answer. This page keeps retrying; nothing is estimated in the meantime.</p>';
+  const bids = c.bids, asks = c.asks;
+  const bidTotal = c.bidTotal, askTotal = c.askTotal, bidPct = c.bidPct;
+  const maxCum = Math.max(bidTotal, askTotal, 0.000001);
+  const col = (side, label, rows) => {
+    let html = '<div><div class="depth-side ' + (side === "bid" ? "bids" : "asks") + '">' + label + ' · TOP 8</div>'
+      + '<div class="depth-head"><span>Price</span><span>Size (' + unit + ')</span><span>Total</span></div>';
+    rows.forEach((r) => {
+      const w = Math.max(3, r.total / maxCum * 100);
+      html += '<div class="depth-row ' + side + '"><span class="bar" style="width:' + w.toFixed(0) + '%"></span>'
+        + '<span class="pr">' + fmtUsd2(r.price) + '</span>'
+        + '<span class="sz">' + fmtDepthSize(r.size) + '</span>'
+        + '<span class="tot">' + fmtDepthSize(r.total) + '</span></div>';
+    });
+    if (!rows.length) html += '<p class="sig-note">No levels on this side right now.</p>';
+    return html + '</div>';
+  };
+  let meta = "";
+  if (bids.length && asks.length) {
+    const spread = asks[0].price - bids[0].price;
+    const mid = (asks[0].price + bids[0].price) / 2;
+    meta = '<div class="depth-meta"><span>Spread <b>' + fmtUsd2(spread) + '</b></span>'
+      + '<span>Mid <b>' + fmtUsd2(mid) + '</b></span>'
+      + '<span>Best bid <b>' + fmtUsd2(bids[0].price) + '</b></span>'
+      + '<span>Best ask <b>' + fmtUsd2(asks[0].price) + '</b></span></div>';
+    // Extra spot sources (piece 2): three-way consensus vs Coinbase +
+    // Binance.US, BTC tab only. No new request — the server's extra_spot
+    // block rides on the /live payload this page already fetches.
+    if (key === "btc_15m") meta += spotConsensusHTML(mid);
+  }
+  return '<div class="imb-label"><span>Book imbalance · shown levels</span><span>within top 8 each side</span></div>'
+    + '<div class="imb-bar" aria-hidden="true"><div class="b" style="width:' + bidPct.toFixed(1) + '%"></div><div class="a" style="width:' + (100 - bidPct).toFixed(1) + '%"></div></div>'
+    + '<div class="imb-vals"><span class="b">Bids ' + fmtDepthSize(bidTotal) + ' ' + unit + ' · ' + bidPct.toFixed(1) + '%</span>'
+    + '<span class="a">Asks ' + fmtDepthSize(askTotal) + ' ' + unit + ' · ' + (100 - bidPct).toFixed(1) + '%</span></div>'
+    + '<div class="depth-grid">' + col("bid", "Bids", bids) + col("ask", "Asks", asks) + '</div>'
+    + meta;
+}
+function krakenFreshState(key) {
+  const c = krakenCache[key];
+  if (!c || !c.ok) return { text: "", amber: false };
+  if (c.stale) return { text: "Kraken feed didn't answer — showing the last good read · retrying", amber: true };
+  return {
+    text: "Live from Kraken · spot depth · updated "
+      + new Date(c.at).toLocaleTimeString("en-US", { hour: "numeric", minute: "2-digit", second: "2-digit" })
+      + " · size in " + KRAKEN_UNIT[key],
+    amber: false,
+  };
+}
+function krakenPanelHTML(def) {
+  const key = def.key;
+  const fr = krakenFreshState(key);
+  return '<div class="panel"><div class="panel-head"><h2 class="panel-title">Kraken depth ladder — spot order book</h2><span class="fresh">Kraken · public feed</span></div>'
+    + '<p class="kraken-note">Spot depth on Kraken for ' + esc(def.label) + '/USD, from Kraken\'s free public feed. This is a different book from the Kalshi order book above — it is not Kalshi depth, volume, or tape.</p>'
+    + '<div id="kraken-body-' + esc(key) + '">' + krakenDepthBodyHTML(key) + '</div>'
+    + '<div class="book-status" id="kraken-fresh-' + esc(key) + '"' + (fr.amber ? ' style="color:var(--amber)"' : '') + '>' + esc(fr.text) + '</div></div>';
+}
+function updateKrakenPanel(key) {
+  const body = document.getElementById("kraken-body-" + key);
+  const fresh = document.getElementById("kraken-fresh-" + key);
+  if (!body && !fresh) return;
+  if (body) body.innerHTML = krakenDepthBodyHTML(key);
+  if (fresh) {
+    const fr = krakenFreshState(key);
+    fresh.style.color = fr.amber ? "var(--amber)" : "";
+    fresh.textContent = fr.text;
+  }
+}
+function fetchKrakenFor(key) {
+  const pair = KRAKEN_PAIR[key];
+  if (!pair) return;
+  const ctrl = ("AbortController" in window) ? new AbortController() : null;
+  let timer = null;
+  if (ctrl) timer = setTimeout(() => { ctrl.abort(); }, 12000);
+  fetch("https://api.kraken.com/0/public/Depth?pair=" + pair + "&count=10", { signal: ctrl ? ctrl.signal : undefined, cache: "no-store" })
+    .then((res) => { if (timer) clearTimeout(timer); if (!res.ok) throw new Error("HTTP " + res.status); return res.json(); })
+    .then((payload) => {
+      if (!payload || (Array.isArray(payload.error) && payload.error.length)) throw new Error("kraken error");
+      const result = payload.result || {};
+      const keys = Object.keys(result);
+      if (!keys.length) throw new Error("empty");
+      const book = result[keys[0]] || {};
+      krakenCache[key] = parseKrakenBook(book.bids, book.asks);
+      updateKrakenPanel(key);
+    })
+    .catch(() => {
+      if (timer) clearTimeout(timer);
+      const prev = krakenCache[key];
+      if (!prev || !prev.ok) {
+        krakenCache[key] = { ok: false, at: Date.now() };
+        updateKrakenPanel(key);
+      } else {
+        prev.stale = true;
+        updateKrakenPanel(key);
+      }
+    });
+}
+function pollKraken() { fetchKrakenFor("btc_15m"); fetchKrakenFor("eth_15m"); }
+
+/* ---- Polymarket BTC 5-minute (Polymarket public feeds, fetched directly) ----
+   Ported from Pulse: same endpoints, same display. Feed-only — NO signal,
+   NO held call, NO track record, and it never feeds the signal. The tab has
+   no Kalshi market object in /app/live, so the pane renders from this
+   client-side feed alone and never touches the shared Kalshi render path.
+   Slug: btc-updown-5m-{floor(Date.now()/1000/300)*300}, recomputed on every
+   poll — a stale slug 404s, so it is never cached across polls. Polled every
+   5s. No key. Failure behaviour, same as the Kraken ladder: the first
+   failure shows an unavailable message and nothing is estimated; later
+   failures keep the last good read with an amber stale warning, never stale
+   numbers presented as live. */
+let polyCache = null; // { ok, stale, at, slug, title, endMs, priceToBeat, upPrice, downPrice, source, bestBid, bestAsk, lastTrade, volume }
+let polyInFlight = false;
+function polySlug() {
+  return "btc-updown-5m-" + (Math.floor(Date.now() / 1000 / 300) * 300);
+}
+function polyCents(p) {
+  if (p === null || p === undefined || isNaN(p)) return "—";
+  const c = Number(p) * 100;
+  if (c > 0 && c < 1) return c.toFixed(1) + "¢";
+  return Math.round(c) + "¢";
+}
+function polyCountdown(endMs) {
+  const rem = Math.max(0, endMs - Date.now());
+  const mm = Math.floor(rem / 60000);
+  const ss = Math.floor((rem % 60000) / 1000);
+  return String(mm).padStart(2, "0") + ":" + String(ss).padStart(2, "0");
+}
+function polyFetchJSON(url, ms) {
+  const ctrl = ("AbortController" in window) ? new AbortController() : null;
+  let timer = null;
+  if (ctrl) timer = setTimeout(() => { ctrl.abort(); }, ms);
+  return fetch(url, { signal: ctrl ? ctrl.signal : undefined, cache: "no-store" })
+    .then((res) => { if (timer) clearTimeout(timer); if (!res.ok) throw new Error("HTTP " + res.status); return res.json(); })
+    .catch((e) => { if (timer) clearTimeout(timer); throw e; });
+}
+function pollPoly() {
+  if (polyInFlight) return Promise.resolve(null);
+  polyInFlight = true;
+  const slug = polySlug();
+  return polyFetchJSON("https://gamma-api.polymarket.com/events/slug/" + slug, 12000)
+    .then((ev) => {
+      const m = ev && Array.isArray(ev.markets) ? ev.markets[0] : null;
+      if (!m) throw new Error("no market");
+      let prices = m.outcomePrices;
+      if (typeof prices === "string") {
+        try { prices = JSON.parse(prices); } catch (e) { prices = null; }
+      }
+      const up = Array.isArray(prices) ? parseFloat(prices[0]) : NaN;
+      const down = Array.isArray(prices) ? parseFloat(prices[1]) : NaN;
+      const meta = ev.eventMetadata || {};
+      const parsedEnd = m.endDate ? new Date(m.endDate).getTime() : NaN;
+      const endMs = isFinite(parsedEnd) ? parsedEnd
+        : (Math.floor(Date.now() / 1000 / 300) * 300 + 300) * 1000;
+      const base = {
+        ok: true, stale: false, at: Date.now(), slug: slug,
+        title: ev.title || m.question || slug,
+        endMs: endMs,
+        priceToBeat: (meta.priceToBeat !== undefined && meta.priceToBeat !== null) ? Number(meta.priceToBeat) : null,
+        bestBid: (m.bestBid !== undefined && m.bestBid !== null) ? Number(m.bestBid) : null,
+        bestAsk: (m.bestAsk !== undefined && m.bestAsk !== null) ? Number(m.bestAsk) : null,
+        lastTrade: (m.lastTradePrice !== undefined && m.lastTradePrice !== null) ? Number(m.lastTradePrice) : null,
+        volume: (m.volume !== undefined && m.volume !== null) ? Number(m.volume) : null,
+      };
+      const tokens = Array.isArray(m.clobTokenIds) ? m.clobTokenIds : [];
+      if (tokens.length >= 2) {
+        return Promise.all([
+          polyFetchJSON("https://clob.polymarket.com/midpoint?token_id=" + encodeURIComponent(tokens[0]), 8000).catch(() => null),
+          polyFetchJSON("https://clob.polymarket.com/midpoint?token_id=" + encodeURIComponent(tokens[1]), 8000).catch(() => null),
+        ]).then((mids) => {
+          const upMid = mids[0] && isFinite(Number(mids[0].mid)) ? Number(mids[0].mid) : NaN;
+          const downMid = mids[1] && isFinite(Number(mids[1].mid)) ? Number(mids[1].mid) : NaN;
+          if (isFinite(upMid) && isFinite(downMid)) {
+            polyCache = Object.assign({}, base, { upPrice: upMid, downPrice: downMid, source: "CLOB midpoint" });
+          } else if (isFinite(up) && isFinite(down)) {
+            polyCache = Object.assign({}, base, { upPrice: up, downPrice: down, source: "Gamma API" });
+          } else {
+            throw new Error("no prices");
+          }
+          updatePolyPanel();
+        });
+      }
+      if (isFinite(up) && isFinite(down)) {
+        polyCache = Object.assign({}, base, { upPrice: up, downPrice: down, source: "Gamma API" });
+        updatePolyPanel();
+        return null;
+      }
+      throw new Error("no prices");
+    })
+    .catch(() => {
+      const prev = polyCache;
+      if (!prev || !prev.ok) {
+        polyCache = { ok: false, at: Date.now() };
+        updatePolyPanel();
+      } else {
+        prev.stale = true;
+        updatePolyPanel();
+      }
+    })
+    .finally(() => { polyInFlight = false; });
+}
+function polyFreshText(c) {
+  if (c.stale) return "Polymarket feed didn't answer — showing the last good read · retrying";
+  return "Live from Polymarket · " + c.source + " · updated "
+    + new Date(c.at).toLocaleTimeString("en-US", { hour: "numeric", minute: "2-digit", second: "2-digit" });
+}
+function polyBodyHTML(c) {
+  const upPct = c.upPrice * 100;
+  const downPct = c.downPrice * 100;
+  const cell = (k, v) => '<div class="mini"><div class="k">' + k + '</div><div class="v">' + esc(v) + '</div></div>';
+  return '<p class="muted" style="margin:0 0 4px;font-family:var(--mono);font-size:12.5px;">' + esc(c.slug) + '</p>'
+    + '<h2 style="margin:0 0 6px;font-size:1.15rem;">' + esc(c.title) + '</h2>'
+    + '<div class="poly-count"><span id="poly-countdown">' + polyCountdown(c.endMs) + '</span> left in this 5-minute window</div>'
+    + '<div class="poly-pcts">'
+    + '<div class="poly-pct up"><div class="k">Up</div><div class="v">' + upPct.toFixed(1) + '%</div><div class="s">' + polyCents(c.upPrice) + '</div></div>'
+    + '<div class="poly-pct down"><div class="k">Down</div><div class="v">' + downPct.toFixed(1) + '%</div><div class="s">' + polyCents(c.downPrice) + '</div></div>'
+    + '</div>'
+    + '<div class="splitbar"><div class="yes" style="width:' + upPct.toFixed(1) + '%"></div><div class="no" style="width:' + downPct.toFixed(1) + '%"></div></div>'
+    + '<div class="sig-minis" style="grid-template-columns:repeat(3,1fr);">'
+    + cell("Price to beat", c.priceToBeat !== null ? fmtUsd2(c.priceToBeat) : "—")
+    + cell("Up best bid", polyCents(c.bestBid))
+    + cell("Up best ask", polyCents(c.bestAsk))
+    + cell("Last trade", polyCents(c.lastTrade))
+    + cell("Window volume", bmFmtVol(c.volume))
+    + cell("Price source", c.source)
+    + '</div>'
+    + '<p class="sig-note" style="margin-top:10px;">Up and Down are Polymarket\'s own market prices for this 5-minute window — the market\'s prices, not a Pulse signal. The split bar shows the same Up % as the number above it.</p>';
+}
+function polyPaneHTML() {
+  const c = polyCache;
+  const head = '<div class="panel"><div class="panel-head"><h2 class="panel-title">Polymarket · BTC 5-minute</h2><span class="fresh">Polymarket · public feed</span></div>'
+    + '<p class="sig-note">Feed-only tab — no Pulse signal, no held call, and no track record. This tab shows Polymarket\'s own 5-minute Up/Down market for BTC, as Polymarket prices it. It never feeds the signal.</p>';
+  if (!c) {
+    return head + '<div id="poly-body"><p class="sig-note">Loading the Polymarket 5-minute market…</p></div></div>';
+  }
+  if (!c.ok) {
+    return head + '<div id="poly-body"><p class="sig-note">Polymarket BTC 5-minute not available right now — Polymarket\'s public feed didn\'t answer. This page keeps retrying; nothing is estimated in the meantime.</p></div></div>';
+  }
+  return head + '<div id="poly-body">' + polyBodyHTML(c) + '</div>'
+    + '<div class="book-status" id="poly-fresh"' + (c.stale ? ' style="color:var(--amber)"' : '') + '>' + esc(polyFreshText(c)) + '</div></div>';
+}
+function updatePolyPanel() {
+  if (activeTab !== "polymarket") return;
+  const body = $("poly-body");
+  const fresh = $("poly-fresh");
+  if (!body && !fresh) return;
+  if (body) {
+    if (polyCache && polyCache.ok) body.innerHTML = polyBodyHTML(polyCache);
+    else if (polyCache && !polyCache.ok) body.innerHTML = '<p class="sig-note">Polymarket BTC 5-minute not available right now — Polymarket\'s public feed didn\'t answer. This page keeps retrying; nothing is estimated in the meantime.</p>';
+  }
+  if (fresh) {
+    if (polyCache && polyCache.ok) {
+      fresh.style.color = polyCache.stale ? "var(--amber)" : "";
+      fresh.textContent = polyFreshText(polyCache);
+    } else {
+      fresh.style.color = "";
+      fresh.textContent = "";
+    }
+  }
+}
+
+/* ---- Broader Market: Fear & Greed / Binance.US / CoinGecko ----
+   Ported from Pulse: same endpoints, same display, same poll intervals
+   (Fear & Greed 5 min, Binance.US 60s, CoinGecko 90s). Display only — the
+   boards carry no signal, no held call, and no track record, and none of
+   them feeds the signal. No key. Failure behaviour, same as the Kraken
+   ladder: the first failure shows an unavailable message and nothing is
+   estimated; later failures keep the last good read with an amber stale
+   warning, never stale numbers presented as live. */
+function bmFmtPrice(n) {
+  if (n === null || n === undefined || isNaN(n)) return "—";
+  n = Number(n);
+  if (n >= 1) return "$" + n.toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+  if (n >= 0.01) return "$" + n.toLocaleString("en-US", { minimumFractionDigits: 4, maximumFractionDigits: 4 });
+  return "$" + n.toFixed(6);
+}
+function bmFmtPct(v) {
+  if (v === null || v === undefined || isNaN(v)) return "—";
+  v = Number(v);
+  return (v > 0 ? "+" : v < 0 ? "−" : "") + Math.abs(v).toFixed(2) + "%";
+}
+function bmFmtVol(n) {
+  if (n === null || n === undefined || isNaN(n)) return "—";
+  n = Number(n);
+  if (n >= 1e9) return "$" + (n / 1e9).toFixed(2) + "B";
+  if (n >= 1e6) return "$" + (n / 1e6).toFixed(2) + "M";
+  if (n >= 1e3) return "$" + (n / 1e3).toFixed(1) + "K";
+  return "$" + Math.round(n).toLocaleString("en-US");
+}
+function bmPctCls(v) { return Number(v) > 0 ? "up" : Number(v) < 0 ? "down" : ""; }
+function bmFreshLine(id, source, stale) {
+  const el = document.getElementById(id);
+  if (!el) return;
+  if (stale) {
+    el.textContent = source + " feed didn't answer — showing the last good read · retrying";
+    el.style.color = "var(--amber)";
+  } else {
+    el.textContent = "Live from " + source + " · updated "
+      + new Date().toLocaleTimeString("en-US", { hour: "numeric", minute: "2-digit", second: "2-digit" });
+    el.style.color = "";
+  }
+}
+function bmFail(bodyId, freshId, source, unavailableHTML) {
+  const body = document.getElementById(bodyId);
+  if (!body) return;
+  if (!body.getAttribute("data-ok")) {
+    body.innerHTML = unavailableHTML;
+    const fresh = document.getElementById(freshId);
+    if (fresh) { fresh.textContent = ""; fresh.style.color = ""; }
+  } else {
+    bmFreshLine(freshId, source, true);
+  }
+}
+
+/* Fear & Greed — Alternative.me, free, no key. Updates daily. */
+function renderFng(payload) {
+  const body = $("fngBody");
+  if (!body) return;
+  const rows = payload && Array.isArray(payload.data) ? payload.data : [];
+  if (!rows.length) throw new Error("empty");
+  const now = rows[0], val = parseInt(now.value, 10);
+  if (isNaN(val)) throw new Error("bad value");
+  body.setAttribute("data-ok", "1");
+  const cls = String(now.value_classification || "");
+  const color = val <= 24 ? "var(--down)" : val <= 44 ? "#e85d3d" : val <= 55 ? "var(--amber)" : val <= 74 ? "#7ba23f" : "var(--up)";
+  let yTxt = "";
+  if (rows[1]) {
+    const yv = parseInt(rows[1].value, 10);
+    if (!isNaN(yv)) yTxt = "Yesterday it read <b>" + yv + "</b> (" + esc(rows[1].value_classification || "") + ") — a " +
+      (val === yv ? "hold" : val > yv ? "rise of " + (val - yv) : "fall of " + (yv - val)) + " since then. ";
+  }
+  let updTxt = "";
+  if (now.time_until_update) {
+    const hrs = Math.floor(Number(now.time_until_update) / 3600);
+    if (hrs > 0) updTxt = "Next update in about " + hrs + "h. ";
+  }
+  body.innerHTML =
+    '<div class="spot-label">Fear &amp; Greed Index · 0–100</div>' +
+    '<div class="fng-value" style="color:' + color + '">' + val + "</div>" +
+    '<div class="fng-class" style="color:' + color + '">' + esc(cls) + "</div>" +
+    '<div class="fng-bar" aria-hidden="true"><div class="fng-marker" style="left:' + Math.min(100, Math.max(0, val)) + '%"></div></div>' +
+    '<div class="fng-scale"><span>0 · Extreme fear</span><span>50 · Neutral</span><span>100 · Extreme greed</span></div>' +
+    '<p class="fng-meta">' + yTxt + updTxt + 'The index blends volatility, momentum, social and survey data into one daily mood reading — context, not a signal. Source: Alternative.me Fear &amp; Greed Index.</p>';
+  bmFreshLine("fng-fresh", "Alternative.me", false);
+}
+function pollFng() {
+  fetch("https://api.alternative.me/fng/?limit=2", { cache: "no-store" })
+    .then((r) => { if (!r.ok) throw new Error("HTTP " + r.status); return r.json(); })
+    .then(renderFng)
+    .catch(() => {
+      bmFail("fngBody", "fng-fresh", "Alternative.me",
+        '<p class="sig-note">Market mood unavailable right now — the Alternative.me feed didn\'t answer. This page keeps retrying; nothing is estimated in the meantime.</p>');
+    });
+}
+
+/* Binance.US — public 24hr tickers, free, no key (US endpoint; binance.com is geo-blocked from the US). */
+const BINANCE_STABLES = { USDT: 1, USDC: 1, BUSD: 1, TUSD: 1, DAI: 1, FDUSD: 1 };
+function binanceClean(rows) {
+  return (Array.isArray(rows) ? rows : []).filter((d) => {
+    const s = String(d.symbol || "");
+    if (s.slice(-3) !== "USD") return false;          // USD-quoted pairs only
+    if (s.slice(-4) === "BUSD") return false;          // BUSD-quoted pairs are stale listings
+    if (!(parseFloat(d.prevClosePrice) > 0)) return false; // 0 prev-close = stale feed row
+    if (BINANCE_STABLES[s.slice(0, -3)]) return false; // stablecoins never "move"
+    return true;
+  });
+}
+function renderBinance(rows) {
+  const body = $("binanceBody");
+  if (!body) return;
+  const clean = binanceClean(rows);
+  if (!clean.length) throw new Error("empty");
+  body.setAttribute("data-ok", "1");
+  const bySym = (sym) => { for (let i = 0; i < clean.length; i++) if (clean[i].symbol === sym) return clean[i]; return null; };
+  const majors = ["BTCUSD", "ETHUSD", "SOLUSD"].map(bySym).filter(Boolean);
+  const majorsHTML = majors.length ? '<div class="majors">' + majors.map((d) => {
+    const pct = parseFloat(d.priceChangePercent);
+    return '<div class="major"><div class="sym">' + esc(d.symbol.slice(0, -3)) + ' · 24H</div>' +
+      '<div class="pr">' + bmFmtPrice(parseFloat(d.lastPrice)) + ' <span class="pct ' + bmPctCls(pct) + '">' + bmFmtPct(pct) + "</span></div>" +
+      '<div class="hl">High ' + bmFmtPrice(parseFloat(d.highPrice)) + ' · Low ' + bmFmtPrice(parseFloat(d.lowPrice)) + '<br/>Vol ' + bmFmtVol(parseFloat(d.quoteVolume)) + "</div></div>";
+  }).join("") + "</div>" : "";
+  const movers = clean.filter((d) => parseFloat(d.quoteVolume) >= 2000)
+    .sort((a, b) => Math.abs(parseFloat(b.priceChangePercent)) - Math.abs(parseFloat(a.priceChangePercent)))
+    .slice(0, 8);
+  let maxAbs = 1;
+  movers.forEach((d) => { const a = Math.abs(parseFloat(d.priceChangePercent)); if (a > maxAbs) maxAbs = a; });
+  const moversHTML = movers.length ? movers.map((d) => {
+    const pct = parseFloat(d.priceChangePercent), cls = bmPctCls(pct);
+    const w = Math.max(5, Math.abs(pct) / maxAbs * 100);
+    return '<div class="mover-row"><span class="mover-sym">' + esc(d.symbol.slice(0, -3)) + "</span>" +
+      '<span class="mover-bar-wrap"><span class="mover-bar ' + cls + '" style="display:block;width:' + w.toFixed(0) + '%"></span></span>' +
+      '<span class="mover-pr">' + bmFmtPrice(parseFloat(d.lastPrice)) + '<br/><span class="mover-vol">vol ' + bmFmtVol(parseFloat(d.quoteVolume)) + "</span></span>" +
+      '<span class="pct ' + cls + '">' + bmFmtPct(pct) + "</span></div>";
+  }).join("") : '<p class="sig-note">No movers with enough 24-hour volume to rank right now.</p>';
+  body.innerHTML = majorsHTML +
+    '<div class="spot-label">Biggest 24h moves · USD pairs · by % change</div>' + moversHTML +
+    '<p class="fng-meta">24-hour stats and movers from the Binance.US public feed (the US endpoint — the global site is geo-blocked from the US). Exchange spot data for context; not a Kalshi market and not a Pulse signal.</p>';
+  bmFreshLine("binance-fresh", "Binance.US", false);
+}
+function pollBinance() {
+  fetch("https://api.binance.us/api/v3/ticker/24hr", { cache: "no-store" })
+    .then((r) => { if (!r.ok) throw new Error("HTTP " + r.status); return r.json(); })
+    .then(renderBinance)
+    .catch(() => {
+      bmFail("binanceBody", "binance-fresh", "Binance.US",
+        '<p class="sig-note">Binance.US movers unavailable right now — the public feed didn\'t answer. This page keeps retrying; nothing is estimated in the meantime.</p>');
+    });
+}
+
+/* CoinGecko — free public feed, spot-only like gold. */
+const CG_IDS = "solana,ripple,cardano,dogecoin,chainlink,avalanche-2,polkadot,litecoin,near,cosmos";
+function renderCg(coins) {
+  const body = $("cgBody");
+  if (!body) return;
+  if (!Array.isArray(coins) || !coins.length) throw new Error("empty");
+  body.setAttribute("data-ok", "1");
+  body.innerHTML = '<div class="cg-grid">' + coins.map((c) => {
+    const pct = (typeof c.price_change_percentage_24h === "number") ? c.price_change_percentage_24h : null;
+    return '<div class="cg-row"><div><span class="cg-name">' + esc(c.name || "") + '</span> <span class="cg-sym">' +
+      esc(String(c.symbol || "").toUpperCase()) + '</span>' +
+      (c.id === "litecoin" ? ' <span class="cg-sym">· no Kalshi market</span>' : "") + '</div>' +
+      '<span class="cg-pr">' + bmFmtPrice(c.current_price) + '</span>' +
+      '<span class="pct ' + bmPctCls(pct) + '">' + bmFmtPct(pct) + "</span></div>";
+  }).join("") + "</div>";
+  bmFreshLine("cg-fresh", "CoinGecko", false);
+}
+function pollCg() {
+  fetch("https://api.coingecko.com/api/v3/coins/markets?vs_currency=usd&ids=" + CG_IDS + "&price_change_percentage=24h", { cache: "no-store" })
+    .then((r) => { if (!r.ok) throw new Error("HTTP " + r.status); return r.json(); })
+    .then(renderCg)
+    .catch(() => {
+      bmFail("cgBody", "cg-fresh", "CoinGecko",
+        '<p class="sig-note">CoinGecko spot prices unavailable right now — the free feed didn\'t answer (it rate-limits when busy). This page keeps retrying; nothing is estimated in the meantime.</p>');
+    });
+}
+
+/* ---- Confirmation strip: three markers that each vote UP, DOWN or neutral.
+   Display only — it never feeds the signal, never gates anything, and never
+   changes the call. The count line is a count of how many markers point the
+   same way, never a promise.
+   Marker 1 — Signal: the v1 direction, only when confidence is at the 60%
+   ENTER floor; below it there is no call and the marker is neutral.
+   Marker 2 — Kalshi book: the same book-imbalance number the book panel
+   shows (55/45 rule). YES heavier = UP lean, NO heavier = DOWN lean.
+   Marker 3 — Kraken depth: the spot depth the Kraken depth ladder below
+   reads from Kraken's public feed. The depth bar itself has no threshold —
+   Pulse shows the split as it is — so this marker applies the strip's own
+   55/45 vote rule, matching the Kalshi book marker's rule: bids at 55% or
+   more of the top-8 depth lean UP, at 45% or less lean DOWN, between is
+   neutral. No spot depth loaded yet is neutral, never a guess. */
+function signalVote(m) {
+  const sig = m.signal;
+  if (!sig || (sig.direction !== "UP" && sig.direction !== "DOWN")) return { vote: null, note: "No call — below the 60% floor" };
+  if (sig.confidence_pct === null || sig.confidence_pct === undefined || sig.confidence_pct < 60) return { vote: null, note: "No call — below the 60% floor" };
+  return { vote: sig.direction, note: "v1 · " + sig.confidence_pct + "% confidence" };
+}
+function bookVote(m) {
+  const yesPct = bookImbalancePct(m);
+  if (yesPct === null) return { vote: null, note: "No live book right now" };
+  if (yesPct >= 55) return { vote: "UP", note: "YES " + yesPct.toFixed(1) + "% of the book" };
+  if (yesPct <= 45) return { vote: "DOWN", note: "NO " + (100 - yesPct).toFixed(1) + "% of the book" };
+  return { vote: null, note: "Balanced — YES " + yesPct.toFixed(1) + "%" };
+}
+function depthVote(def) {
+  const c = krakenCache[def.key];
+  if (!c || !c.ok) return { vote: null, note: "No spot depth yet" };
+  const bidPct = c.bidPct;
+  if (bidPct >= 55) return { vote: "UP", note: "Bids " + bidPct.toFixed(1) + "% of spot depth" };
+  if (bidPct <= 45) return { vote: "DOWN", note: "Asks " + (100 - bidPct).toFixed(1) + "% of spot depth" };
+  return { vote: null, note: "Balanced — bids " + bidPct.toFixed(1) + "%" };
+}
+function confirmMarkerCell(label, v) {
+  const cls = v.vote === "UP" ? "up" : v.vote === "DOWN" ? "down" : "neutral";
+  const word = v.vote === "UP" ? "UP" : v.vote === "DOWN" ? "DOWN" : "Neutral";
+  return '<div class="confirm-marker"><div class="k">' + esc(label) + '</div>'
+    + '<div class="v ' + cls + '">' + esc(word) + '</div>'
+    + '<div class="s">' + esc(v.note) + '</div></div>';
+}
+async function confirmStripHTML(def, m) {
+  // Only where a signal exists: BTC and ETH. Feed-only tabs (gold, SOL, ...)
+  // have no signal, so they get no strip rather than a partial one.
+  if (!def.signal || !m.signal) return "";
+  const sv = signalVote(m);
+  const bv = bookVote(m);
+  const dv = depthVote(def);
+  const votes = [sv.vote, bv.vote, dv.vote];
+  const up = votes.filter(v => v === "UP").length;
+  const down = votes.filter(v => v === "DOWN").length;
+  let countHtml, stripCls = "";
+  if (up === 3) { countHtml = '<div class="confirm-count up">3 of 3 agree UP</div>'; stripCls = " all-up"; }
+  else if (down === 3) { countHtml = '<div class="confirm-count down">3 of 3 agree DOWN</div>'; stripCls = " all-down"; }
+  else if (up > down) { countHtml = '<div class="confirm-count up">' + up + ' of 3 agree UP</div>'; }
+  else if (down > up) { countHtml = '<div class="confirm-count down">' + down + ' of 3 agree DOWN</div>'; }
+  else if (up > 0) { countHtml = '<div class="confirm-count">Split — ' + up + ' agree' + (up === 1 ? "s" : "") + ' UP, ' + down + ' agree' + (down === 1 ? "s" : "") + ' DOWN</div>'; }
+  else { countHtml = '<div class="confirm-count">No marker leans either way</div>'; }
+  return '<div class="panel confirm-strip' + stripCls + '"><div class="panel-head"><h2 class="panel-title">Confirmation — 3 markers</h2><span class="fresh">display only</span></div>'
+    + countHtml
+    + '<div class="confirm-markers">' + confirmMarkerCell("Signal", sv) + confirmMarkerCell("Kalshi book", bv) + confirmMarkerCell("Kraken depth", dv) + '</div>'
+    + '<p class="sig-note" style="margin-top:10px;">A count of how many of the three markers point the same way — not a guarantee, and it never changes the signal. A split is the honest warning: the markers disagree.</p></div>';
+}
+
+function trackRecordHTML(series, isSignal) {
+  const r = recordsCache[series];
+  if (!isSignal) {
+    return '<div class="panel"><div class="panel-head"><h2 class="panel-title">Track record</h2></div>'
+      + '<p class="sig-note">There is no signal record here — a signal for this market needs its own strategy and its own validation run, and validation never transfers from BTC, ETH or gold.</p></div>';
+  }
+  if (!r) return '<div class="panel"><div class="panel-head"><h2 class="panel-title">Track record</h2></div><p class="sig-note">Loading…</p></div>';
+  const settled = r.windows_settled || 0;
+  const winRate = settled >= 3 && r.win_rate_pct !== null && r.win_rate_pct !== undefined ? r.win_rate_pct + "%" : "—";
+  const holdNote = settled < 3
+    ? (settled === 0 ? "No windows have settled yet, so there is no record to show. The count starts with the first settled window."
+      : "Only " + settled + " window" + (settled === 1 ? " has" : "s have") + " settled — far too few to call this a record. The win rate is held back until there is a real sample behind it.")
+    : "";
+  return '<div class="panel"><div class="panel-head"><h2 class="panel-title">Track record — ' + esc(series.replace("KX", "").replace("15M", "")) + '</h2><span class="fresh">UNVALIDATED</span></div>'
+    + '<div class="tr-cells">'
+    + '<div class="tr-cell"><div class="v">' + settled + '</div><div class="k">Windows settled</div></div>'
+    + '<div class="tr-cell"><div class="v">' + (r.signals_correct || 0) + '</div><div class="k">Signals correct</div></div>'
+    + '<div class="tr-cell"><div class="v">' + winRate + '</div><div class="k">Win rate</div></div>'
+    + '</div>'
+    + (holdNote ? '<p class="sig-note" style="margin-top:10px;">' + esc(holdNote) + '</p>' : '')
+    + '<p class="sig-note" style="margin-top:10px;">UNVALIDATED — needs 100+ paper trades + out-of-sample validation</p>'
+    + '<p class="sig-note">Counted from settled windows only — a window joins the record when it closes and its outcome is known, never before. Each market keeps its own record; validation never transfers across.</p>'
+    + '<p class="sig-note">' + esc(r.resolution_note || "Resolution judged from the final-minute spot average vs target — an approximation of the real CF Benchmarks BRTI settlement rule.") + '</p>'
+    + '<p class="sig-note">This count covers windows in the latest 50 alerts shown on Nov 17, 2026 — it survives service restarts, so a 0/0 here would mean no windows have settled yet, never a wiped history.</p>'
+    + '</div>';
+}
+function entryLogHTML(series) {
+  const list = (entriesCache || []).filter(e => e.series === series);
+  if (!list.length) return "";
+  const won = list.filter(e => e.outcome === "win").length;
+  const lost = list.filter(e => e.outcome === "loss").length;
+  const settling = list.filter(e => e.outcome === "pending").length;
+  const settledN = won + lost;
+  const pct = settledN ? ((won / settledN) * 100).toFixed(1) + "%" : "—";
+  const rows = list.slice(0, 8).map(e => {
+    const cls = e.outcome === "win" ? "win" : e.outcome === "loss" ? "loss" : "";
+    const chip = e.outcome === "win" ? '<span class="outcome win">✓ Won</span>'
+      : e.outcome === "loss" ? '<span class="outcome loss">✕ Lost</span>'
+      : '<span class="outcome pending">Settling…</span>';
+    const arrow = e.direction === "UP" ? "▲ UP" : "▼ DOWN";
+    const res = e.resolution ? " · settled " + esc(e.resolution) : "";
+    return '<div class="entry ' + cls + '"><strong>' + esc(arrow) + '</strong> · ' + esc(e.confidence_pct) + '% — to enter '
+      + chip + '<br><span class="meta">' + esc(fmtTimeET(e.entered_at)) + ' ' + esc(fmtDateET(e.entered_at))
+      + ' · Alerted at min ' + esc(e.minute) + ' of 15 · Window opened ' + esc(fmtTimeET(e.opened)) + res + '</span></div>';
+  }).join("");
+  return '<div class="panel"><div class="panel-head"><h2 class="panel-title">Entry log — ' + esc(series.replace("KX", "").replace("15M", "")) + '</h2><span class="fresh">per alert · from the feed</span></div>'
+    + '<div class="chips"><span class="chip">' + list.length + ' alerts</span><span class="chip">' + won + ' won</span><span class="chip">' + lost + ' lost</span><span class="chip">' + settling + ' settling</span><span class="chip">' + pct + ' of settled alerts won</span></div>'
+    + rows
+    + '<p class="sig-note">Per alert, in the latest 50 alerts shown — not a daily count.</p></div>';
+}
+function settledChipsHTML(series) {
+  if (!windowsCache) return "";
+  const s = windowsCache.filter(x => x.ticker && x.ticker.indexOf(series) === 0 && x.resolution !== null && x.resolution !== undefined).slice(0, 8);
+  if (!s.length) return "";
+  return '<div class="panel"><div class="panel-head"><h2 class="panel-title">Last settled windows</h2></div>'
+    + '<div class="chips">' + s.map(w =>
+      '<span class="chip">' + esc(fmtTimeET(w.closed)) + ' ' + (w.resolution === "YES" ? "▲" : "▼") + ' ' + esc(w.resolution) + '</span>'
+    ).join("") + '</div></div>';
+}
+function reasoningHTML(series) {
+  const list = (signalsCache || []).filter(s => s.window && s.window.indexOf(series) === 0).slice(0, 8);
+  if (!list.length) return "";
+  return '<div class="panel"><div class="panel-head"><h2 class="panel-title">Live reasoning feed</h2><span class="fresh">signal log · from the feed</span></div>'
+    + list.map(s => '<div class="entry"><span class="meta">' + esc(fmtTimeET(s.time)) + ' · min ' + esc(s.minute) + '</span><br>Based on: ' + esc(s.reason) + '. Window ' + esc(s.window) + '.</div>').join("")
+    + '</div>';
+}
+/* ---- Gold daily market (inside the Gold tab — no separate tab, same as
+   Pulse's renderGold / goldBookHTML). Reads the `gold` object from
+   /app/live, which is the same live_gold_payload() /live/all serves:
+   spot + the open daily KXGOLD market and its Kalshi book, when one is
+   open. Feed-only: the daily market carries no signal, no gauge and no
+   track record, and it never feeds the signal. No money anywhere —
+   spot/strike are market data, as Pulse shows them. A missing or stale
+   gold object shows "not available right now" instead of invented
+   numbers; a fresh object with no market open shows the server's
+   market_note verbatim. */
+function goldStale(g) {
+  if (!g) return true;
+  if (g.spot_age_seconds !== null && g.spot_age_seconds !== undefined) {
+    return g.spot_age_seconds > 600;
+  }
+  if (g.as_of) {
+    try { return (Date.now() - new Date(g.as_of).getTime()) > 600000; } catch (e) { return false; }
+  }
+  return false;
+}
+function goldPanelsHTML() {
+  const g = dailyGold();
+  if (!g || goldStale(g)) {
+    return '<div class="panel"><div class="panel-head"><h2 class="panel-title">Gold spot</h2></div>'
+      + '<p class="sig-note">Gold spot not available right now.</p></div>'
+      + '<div class="panel"><div class="panel-head"><h2 class="panel-title">Gold daily market</h2></div>'
+      + '<p class="sig-note">Gold daily market not available right now.</p></div>'
+      + '<div class="panel"><div class="panel-head"><h2 class="panel-title">Gold daily signal</h2><span class="badge">Unvalidated</span></div>'
+      + '<p class="sig-note">No gold signal yet.</p></div>';
+  }
+  const spot = g.spot_usd;
+  const spotAge = (g.spot_age_seconds !== null && g.spot_age_seconds !== undefined)
+    ? "spot " + Math.max(0, Math.round(g.spot_age_seconds)) + "s old"
+    : (g.as_of ? "Spot updated " + agoText(new Date(g.as_of).getTime()) : "Spot age unknown");
+  const spotSrc = g.spot_source ? "Live spot from " + g.spot_source + "." : "";
+  let html = '<div class="panel"><div class="panel-head"><h2 class="panel-title">Gold spot</h2></div>'
+    + '<p class="muted" style="margin:0 0 4px;">Gold · USD per ounce</p>';
+  if (spot === null || spot === undefined) {
+    html += '<p class="sig-note">Gold spot not available right now.</p></div>';
+  } else {
+    html += '<div class="big-price">' + esc(fmtUsd(spot, spot)) + '</div>'
+      + '<p class="sig-note">' + esc(spotAge) + '.</p>'
+      + (spotSrc ? '<p class="sig-note">' + esc(spotSrc) + '</p>' : '')
+      + '</div>';
+  }
+  const mk = g.market || {};
+  const strike = (mk.strike_usd !== undefined && mk.strike_usd !== null) ? mk.strike_usd : mk.strike;
+  const closesIn = (mk.closes_in_seconds !== undefined && mk.closes_in_seconds !== null) ? mk.closes_in_seconds
+    : (mk.expires_in_seconds !== undefined && mk.expires_in_seconds !== null ? mk.expires_in_seconds
+    : (mk.close_ts ? Math.max(0, Math.round(mk.close_ts - Date.now() / 1000)) : null));
+  let vs = (mk.spot_vs_strike_usd !== undefined && mk.spot_vs_strike_usd !== null) ? mk.spot_vs_strike_usd
+    : (g.spot_vs_strike_usd !== undefined && g.spot_vs_strike_usd !== null ? g.spot_vs_strike_usd : null);
+  if ((vs === null || vs === undefined) && spot !== null && spot !== undefined && strike !== null && strike !== undefined) {
+    vs = Math.round((spot - strike) * 100) / 100;
+  }
+  const book = g.kalshi_book || {};
+  const hasBook = book.yes_bid_cents !== undefined || book.yes_ask_cents !== undefined
+    || book.no_bid_cents !== undefined || book.no_ask_cents !== undefined;
+  html += '<div class="panel"><div class="panel-head"><h2 class="panel-title">Gold daily market</h2>'
+    + (book.status ? '<span class="fresh">' + esc(book.status) + '</span>' : '') + '</div>';
+  if (!g.market) {
+    html += '<p class="sig-note">' + esc(g.market_note || "No gold market open right now.") + '</p>';
+  } else {
+    html += '<p class="sig-note" style="margin-top:0;"><strong>' + esc(mk.ticker || "") + '</strong>'
+      + (mk.question ? ' — ' + esc(mk.question) : '') + '</p>'
+      + '<div class="lm-stats">'
+      + '<div class="lm-stat"><div class="k">Closes in</div><div class="v">' + esc(fmtMMSS(closesIn)) + '</div></div>'
+      + '<div class="lm-stat"><div class="k">Strike</div><div class="v">' + esc(strike !== null && strike !== undefined ? fmtUsd(strike, spot) : "—") + '</div></div>'
+      + '<div class="lm-stat"><div class="k">Spot vs strike</div><div class="v ' + ((vs === null || vs === undefined) ? "" : (vs >= 0 ? "up" : "down")) + '">' + esc(vs === null || vs === undefined ? "—" : (vs >= 0 ? "+$" : "-$") + Math.abs(vs).toFixed(2)) + '</div></div>'
+      + '</div>';
+    if (hasBook) {
+      const cell = (k, v) => '<div class="mini"><div class="k">' + k + '</div><div class="v">' + esc(v === undefined || v === null ? "—" : v + "¢") + '</div></div>';
+      html += '<div class="sig-minis" style="grid-template-columns:repeat(2,1fr);">'
+        + cell("YES bid", book.yes_bid_cents) + cell("YES ask", book.yes_ask_cents)
+        + cell("NO bid", book.no_bid_cents) + cell("NO ask", book.no_ask_cents)
+        + '</div>';
+    }
+  }
+  html += '<p class="sig-note">Feed-only — this daily market carries no signal and no track record. It shows the live spot and the market\u2019s own price.</p></div>';
+  html += '<div class="panel"><div class="panel-head"><h2 class="panel-title">Gold daily signal</h2><span class="badge">Unvalidated</span></div>'
+    + '<p class="sig-note">' + esc(g.signal_note || "No gold signal yet.") + '</p></div>';
+  const ladder = bookHTML({ kalshi_book: book });
+  if (ladder) html += ladder;
+  return html;
+}
+function topMarketsHTML() {
+  const tm = (liveData && liveData.top_markets) || topMarketsCache;
+  const rows = (tm && tm.by_volume) || (Array.isArray(tm) ? tm : []);
+  if (!rows.length) {
+    return '<div class="panel"><div class="panel-head"><h2 class="panel-title">Top markets · ranked by 24h volume</h2><span class="fresh">Kalshi · public feed</span></div><p class="sig-note">Top Markets unavailable right now.</p></div>';
+  }
+  return '<div class="panel"><div class="panel-head"><h2 class="panel-title">Top markets · ranked by 24h volume</h2><span class="fresh">Kalshi · public feed</span></div>'
+    + rows.slice(0, 10).map((r, i) =>
+      '<div class="toprow"><span class="rank">' + (i + 1) + '</span>'
+      + '<span><span class="t">' + esc(r.title) + '</span><br><span class="tk">' + esc(r.ticker) + '</span></span>'
+      + '<span class="yes">' + esc(r.yes_price_cents) + '¢</span>'
+      + '<span class="vol">24h vol $' + esc(Number(r.volume_24h || 0).toLocaleString(undefined, { maximumFractionDigits: 0 })) + '</span></div>'
+    ).join("")
+    + '<p class="sig-note" style="margin-top:10px;">Ranked across the tracked liquid series only.</p></div>'
+    + '<div class="panel"><div class="panel-head"><h2 class="panel-title">Pulse signal on Top Markets</h2></div>'
+    + '<p class="sig-note">None — this board is display only. It ranks Kalshi markets by 24h volume; it carries no signal.</p></div>';
+}
+/* ---- Today panel: settled calls so far today (America/New_York), from the
+   entry log. One row per (window, direction) as /entries returns them; only
+   settled rows (win/loss) count. No money anywhere — counts and win rate. */
+const ET_DAY = new Intl.DateTimeFormat("en-CA", { timeZone: "America/New_York", year: "numeric", month: "2-digit", day: "2-digit" });
+function etDayKey(iso) {
+  try {
+    const p = {};
+    ET_DAY.formatToParts(new Date(iso)).forEach(x => { p[x.type] = x.value; });
+    return p.year + "-" + p.month + "-" + p.day;
+  } catch (e) { return ""; }
+}
+function todayDateLabel() {
+  try {
+    return new Date().toLocaleDateString("en-US", { timeZone: "America/New_York", month: "short", day: "numeric" }) + " · ET";
+  } catch (e) { return "ET"; }
+}
+function streakOf(rows) {
+  const ordered = rows.slice().sort((a, b) => {
+    const ta = Date.parse(a.closed || a.opened || 0), tb = Date.parse(b.closed || b.opened || 0);
+    if (ta !== tb) return ta - tb;
+    return String(a.window || "").localeCompare(String(b.window || ""));
+  });
+  if (!ordered.length) return null;
+  const last = ordered[ordered.length - 1].outcome;
+  let n = 0;
+  for (let i = ordered.length - 1; i >= 0 && ordered[i].outcome === last; i--) n++;
+  return { outcome: last, count: n };
+}
+function streakText(st) {
+  if (!st) return "—";
+  const noun = st.outcome === "win" ? (st.count === 1 ? "win" : "wins") : (st.count === 1 ? "loss" : "losses");
+  return st.count + " " + noun + " in a row";
+}
+function renderToday() {
+  const body = $("today-body");
+  const dateEl = $("today-date");
+  if (dateEl) dateEl.textContent = todayDateLabel();
+  if (!body) return;
+  if (todayCache.KXBTC15M === null && todayCache.KXETH15M === null) {
+    body.innerHTML = '<p class="sig-note" style="margin:0;">Today\u2019s numbers are unavailable right now — the feed will retry.</p>';
+    return;
+  }
+  const todayKey = etDayKey(new Date().toISOString());
+  const all = (todayCache.KXBTC15M || []).concat(todayCache.KXETH15M || []);
+  const settled = all.filter(r => (r.outcome === "win" || r.outcome === "loss")
+    && etDayKey(r.closed || r.opened) === todayKey);
+  if (!settled.length) {
+    body.innerHTML = '<p class="sig-note" style="margin:0;">No settled windows yet today.</p>';
+    return;
+  }
+  const wins = settled.filter(r => r.outcome === "win").length;
+  const losses = settled.length - wins;
+  const wr = Math.round(100 * wins / settled.length) + "%";
+  const st = streakOf(settled);
+  let html = '<div class="today-cells">'
+    + '<div class="tr-cell"><div class="v">' + settled.length + '</div><div class="k">Settled today</div></div>'
+    + '<div class="tr-cell"><div class="v">' + wins + '</div><div class="k">Wins</div></div>'
+    + '<div class="tr-cell"><div class="v">' + losses + '</div><div class="k">Losses</div></div>'
+    + '<div class="tr-cell"><div class="v">' + wr + '</div><div class="k">Win rate</div></div></div>'
+    + '<p class="sig-note" style="margin:12px 0 0;">Streak — <span class="outcome ' + (st.outcome === "win" ? "win" : "loss") + '">' + esc(streakText(st)) + '</span></p>';
+  [["BTC", "KXBTC15M"], ["ETH", "KXETH15M"]].forEach(([label, series]) => {
+    const rows = settled.filter(r => r.series === series);
+    if (!rows.length) {
+      html += '<div class="today-row"><span class="mkt">' + label + '</span><span class="nums">no settled windows yet today</span></div>';
+      return;
+    }
+    const w = rows.filter(r => r.outcome === "win").length;
+    const l = rows.length - w;
+    const pct = Math.round(100 * w / rows.length) + "%";
+    html += '<div class="today-row"><span class="mkt">' + label + '</span><span class="nums">'
+      + rows.length + ' settled · ' + w + ' ' + (w === 1 ? "win" : "wins") + ' · ' + l + ' ' + (l === 1 ? "loss" : "losses") + ' · ' + pct
+      + ' · streak ' + esc(streakText(streakOf(rows))) + '</span></div>';
+  });
+  html += '<p class="sig-note" style="margin:10px 0 0;">From the entry log — one row per call, wins and losses. UNVALIDATED.</p>';
+  body.innerHTML = html;
+}
+async function loadResults() {
+  const body = $("results-body");
+  try {
+    const [btc, eth] = await Promise.all([
+      recordsCache.KXBTC15M || api("/track-record?series=KXBTC15M"),
+      recordsCache.KXETH15M || api("/track-record?series=KXETH15M"),
+    ]);
+    recordsCache.KXBTC15M = btc;
+    recordsCache.KXETH15M = eth;
+    if (!entriesCache) entriesCache = await api("/entries?limit=5").catch(() => []);
+    const cell = (r, label) => {
+      const settled = r.windows_settled || 0;
+      const wr = settled >= 3 && r.win_rate_pct !== null && r.win_rate_pct !== undefined ? r.win_rate_pct + "%" : "—";
+      return '<div><p class="sig-note" style="margin:0 0 6px;"><strong>' + esc(label) + '</strong></p><div class="tr-cells">'
+        + '<div class="tr-cell"><div class="v">' + settled + '</div><div class="k">Windows settled</div></div>'
+        + '<div class="tr-cell"><div class="v">' + (r.signals_correct || 0) + '</div><div class="k">Signals correct</div></div>'
+        + '<div class="tr-cell"><div class="v">' + wr + '</div><div class="k">Win rate</div></div></div></div>';
+    };
+    let html = cell(btc, "BTC") + '<div style="height:12px"></div>' + cell(eth, "ETH")
+      + "<p class='sig-note'>UNVALIDATED — needs 100+ paper trades + out-of-sample validation. "
+      + "<a href='/track-record'>Full track record</a></p>";
+    if (entriesCache && entriesCache.length) {
+      html += "<p>Latest entry alerts:</p>" + entriesCache.slice(0, 5).map(e =>
+        "<div>• " + esc(e.series) + " " + esc(e.direction) + " " + esc(e.confidence_pct) + "% — " + esc(e.outcome) + "</div>"
+      ).join("");
+    }
+    body.innerHTML = html;
+  } catch (err) {
+    body.textContent = "Results could not be loaded: " + err.message;
+  }
+}
+async function renderPane(key) {
+  const host = $("panes");
+  if (!liveData) return;
+  if (key === "top") {
+    host.innerHTML = topMarketsHTML();
+    return;
+  }
+  if (key === "polymarket") {
+    // No Kalshi market object in /app/live — renders from the client-side
+    // Polymarket feed alone; never touches the shared Kalshi render path.
+    host.innerHTML = polyPaneHTML();
+    if (!polyCache) pollPoly();
+    return;
+  }
+  const def = tabs.find(t => t.key === key) || tabs[0];
+  if (!def) { host.innerHTML = '<div class="panel"><p class="sig-note">No live windows right now.</p></div>'; return; }
+  const m = marketOf(def);
+  if (!m) { host.innerHTML = '<div class="panel"><p class="sig-note">No live window for this market right now.</p></div>'; return; }
+  let html = "";
+  if (def.signal) {
+    html += explainerHTML(true);
+    html += '<div class="dash dash-top">' + signalPanelHTML(def, m) + gaugeHTML(def, m) + telemetryHTML(m) + '</div>';
+    html += await confirmStripHTML(def, m);
+    html += await candleChartHTML(def, m);
+    const chart = await chartPanelHTML(def, m);
+    html += '<div class="dash dash-mid">' + chart + momentumHTML(m) + '</div>';
+    html += await lineMovedHTML(def, m);
+    html += await tapeHTML(def);
+    html += '<div class="dash dash-low">' + bookHTML(m) + levelsHTML(m) + '</div>';
+    html += imbalanceHTML(m);
+    html += krakenPanelHTML(def);
+    html += trackRecordHTML(def.series, true);
+    html += entryLogHTML(def.series);
+    html += settledChipsHTML(def.series);
+    html += reasoningHTML(def.series);
+  } else {
+    html += explainerHTML(false);
+    if (def.key === "gold") html += goldPanelsHTML();
+    html += signalPanelHTML(def, m);
+    const chart = await chartPanelHTML(def, m);
+    html += '<div class="dash dash-mid">' + chart + momentumHTML(m) + '</div>';
+    html += '<div class="dash dash-low">' + bookHTML(m) + levelsHTML(m) + '</div>';
+    html += imbalanceHTML(m);
+    html += trackRecordHTML(def.series, false);
+    html += settledChipsHTML(def.series);
+  }
+  host.innerHTML = html;
+}
+
+setMode("signin");
+refresh();
+</script>
+</body>
+</html>
